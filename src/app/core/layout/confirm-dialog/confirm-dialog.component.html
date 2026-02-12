@@ -1,0 +1,31 @@
+@if (visible()) {
+  <dialog class="modal modal-open">
+    <div class="modal-box">
+      <h3 class="font-semibold text-lg">
+        {{ options()?.title }}
+      </h3>
+
+      <p class="py-4 text-sm opacity-70">
+        {{ options()?.message }}
+      </p>
+
+      <div class="modal-action">
+        <button
+          class="btn btn-ghost"
+          (click)="cancel()"
+        >
+          {{ options()?.cancelText }}
+        </button>
+
+        <button
+          class="btn"
+          [class.btn-error]="options()?.confirmType === 'error'"
+          [class.btn-primary]="options()?.confirmType !== 'error'"
+          (click)="confirmAction()"
+        >
+          {{ options()?.confirmText }}
+        </button>
+      </div>
+    </div>
+  </dialog>
+}

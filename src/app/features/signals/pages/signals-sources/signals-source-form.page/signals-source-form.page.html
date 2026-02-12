@@ -1,0 +1,131 @@
+<div class="p-6 max-w-3xl mx-auto space-y-8">
+  <div>
+    <h1 class="text-2xl font-semibold">
+      {{ sourceId ? 'Edit Signal Source' : 'New Signal Source' }}
+    </h1>
+    <p class="text-sm text-base-content/70">
+      Define the source parameters of the trading.
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="space-y-10"
+  >
+    <section class="space-y-6">
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Name</span>
+        <input
+          type="text"
+          class="input input-bordered input-sm w-full mb-3"
+          formControlName="name"
+        />
+      </label>
+
+      <!-- Platform -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Platform</span>
+        <select
+          class="select select-bordered select-sm w-full mb-3"
+          formControlName="platform"
+        >
+          @for (p of platforms; track p.value) {
+            <option [value]="p.value">{{ p.label }}</option>
+          }
+        </select>
+      </label>
+
+      <!-- Language -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Language</span>
+        <select
+          class="select select-bordered select-sm w-full mb-3"
+          formControlName="language"
+        >
+          @for (lang of languages; track lang.code) {
+            <option [value]="lang.code">
+              {{ lang.label }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <!-- Timezone -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Timezone</span>
+        <select
+          class="select select-bordered select-sm w-full mb-3"
+          formControlName="timezone"
+        >
+          @for (tz of timezones; track tz) {
+            <option [value]="tz">{{ tz }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <label class="form-control">
+          <span class="label-text text-sm mb-2 block">Signal Style</span>
+          <select
+            class="select select-bordered select-sm w-full"
+            formControlName="signal_style"
+          >
+            @for (s of styles; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="form-control">
+          <span class="label-text text-sm mb-2 block">Risk Profile</span>
+          <select
+            class="select select-bordered select-sm w-full"
+            formControlName="risk_profile"
+          >
+            @for (r of risks; track r.value) {
+              <option [value]="r.value">{{ r.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <!-- Description -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm block mb-2">Description</span>
+        <textarea
+          class="textarea textarea-bordered w-full mb-3"
+          rows="3"
+          formControlName="description"
+        ></textarea>
+      </label>
+
+      <!-- Private -->
+      <label class="label cursor-pointer gap-3">
+        <span class="label-text">Private source</span>
+        <input
+          type="checkbox"
+          class="toggle toggle-sm"
+          formControlName="is_private"
+        />
+      </label>
+    </section>
+
+    <div class="flex justify-end gap-3 pt-4">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        (click)="onCancel()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="btn btn-primary"
+        [disabled]="submitting"
+      >
+        Save
+      </button>
+    </div>
+  </form>
+</div>

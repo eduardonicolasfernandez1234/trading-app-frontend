@@ -1,0 +1,219 @@
+<div class="p-6 max-w-6xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Signal Providers</h1>
+      <p class="text-sm opacity-70">
+        Manage trading signal providers
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">
+      + New Provider
+    </button>
+  </div>
+
+  <!-- Search -->
+  <label class="input input-sm">
+    <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/>
+      <path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2.5"/>
+    </svg>
+    <input
+      class="input-sm w-64"
+      type="search"
+      placeholder="Search providers..."
+      #searchInput
+      (input)="onSearch(searchInput.value)"
+    />
+  </label>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table table-sm w-full">
+        <thead>
+          <tr>
+            <th
+              class="cursor-pointer select-none"
+              (click)="toggleOrdering('name')"
+            >
+              Name
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'name') {
+                  ↑
+                }
+
+                @if (ordering() === '-name') {
+                  ↓
+                }
+              </span>
+            </th>
+
+            <th
+              class="cursor-pointer select-none"
+              (click)="toggleOrdering('alias')"
+            >
+              Alias
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'alias') {
+                  ↑
+                }
+
+                @if (ordering() === '-alias') {
+                  ↓
+                }
+              </span>
+            </th>
+
+            <th
+              class="cursor-pointer select-none"
+              (click)="toggleOrdering('experience_level')"
+            >
+              Experience
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'experience_level') {
+                  ↑
+                }
+
+                @if (ordering() === '-experience_level') {
+                  ↓
+                }
+              </span>
+            </th>
+
+            <th
+              class="cursor-pointer select-none"
+              (click)="toggleOrdering('is_anonymous')"
+            >
+              Anonymous
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'is_anonymous') {
+                  ↑
+                }
+
+                @if (ordering() === '-is_anonymous') {
+                  ↓
+                }
+              </span>
+            </th>
+
+            <th
+              class="cursor-pointer select-none"
+              (click)="toggleOrdering('signal_source__name')"
+            >
+              Source
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'signal_source__name') {
+                  ↑
+                }
+
+                @if (ordering() === '-signal_source__name') {
+                  ↓
+                }
+              </span>
+            </th>
+
+            <th class="text-right">Actions</th>
+
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="6" class="py-10 text-center">
+                <span class="loading loading-spinner loading-md"></span>
+              </td>
+            </tr>
+          }
+
+          @if (!loading() && providers().length === 0) {
+            <tr>
+              <td colspan="6" class="py-10 text-center opacity-60">
+                No providers found.
+              </td>
+            </tr>
+          }
+
+          @for (provider of providers(); track provider.id) {
+            <tr>
+              <td class="font-medium">{{ provider.name }}</td>
+              <td>{{ provider.alias || '—' }}</td>
+              <td>{{ provider.experience_level || '—' }}</td>
+              <td>
+              <span
+                class="badge badge-sm"
+                [class.badge-neutral]="provider.is_anonymous"
+                [class.badge-ghost]="!provider.is_anonymous"
+              >
+                {{ provider.is_anonymous ? 'Yes' : 'No' }}
+              </span>
+              </td>
+              <td>{{ provider.signal_source.name }}</td>
+              <td class="text-right space-x-2">
+                <button class="btn btn-xs btn-outline" (click)="onEdit(provider.id)">
+                  Edit
+                </button>
+                <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(provider.id)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="block md:hidden space-y-4">
+    @for (provider of providers(); track provider.id) {
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-4 space-y-2">
+          <div class="flex justify-between">
+            <h2 class="font-semibold">{{ provider.name }}</h2>
+            <span class="badge badge-sm">
+              {{ provider.is_anonymous ? 'Anonymous' : 'Public' }}
+            </span>
+          </div>
+
+          <div class="text-sm opacity-70 space-y-1">
+            <div><b>Alias:</b> {{ provider.alias || '—' }}</div>
+            <div><b>Experience:</b> {{ provider.experience_level || '—' }}</div>
+            <div><b>Source:</b> {{ provider.signal_source.name }}</div>
+          </div>
+
+          <div class="divider my-1"></div>
+
+          <div class="flex justify-end gap-3">
+            <button class="btn btn-xs btn-outline" (click)="onEdit(provider.id)">Edit</button>
+            <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(provider.id)">Delete</button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Pagination -->
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+      <button class="btn btn-sm" [disabled]="page() === 1" (click)="changePage(page() - 1)">
+        Prev
+      </button>
+
+      <span class="text-sm opacity-70">
+        Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}
+      </span>
+
+      <button
+        class="btn btn-sm"
+        [disabled]="page() >= Math.ceil(total() / pageSize())"
+        (click)="changePage(page() + 1)"
+      >
+        Next
+      </button>
+    </div>
+  }
+</div>

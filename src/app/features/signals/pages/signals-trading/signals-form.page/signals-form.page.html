@@ -1,0 +1,221 @@
+<div class="p-6 max-w-3xl mx-auto space-y-8">
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-semibold">
+      {{ signalId ? 'Edit Trading Signal' : 'New Trading Signal' }}
+    </h1>
+    <p class="text-sm text-base-content/70">
+      Define the core parameters of the trading signal.
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="space-y-10"
+  >
+    <section class="space-y-6 mb-3">
+      <div class="flex gap-3">
+        <button
+          type="button"
+          class="btn flex-1 btn-sm btn-error transition-all"
+          [class.btn-outline]="form.get('direction')?.value !== 'SELL'"
+          (click)="onSelectDirection('SELL')"
+        >
+          SELL
+        </button>
+
+        <button
+          type="button"
+          class="btn flex-1 btn-sm btn-success transition-all"
+          [class.btn-outline]="form.get('direction')?.value !== 'BUY'"
+          (click)="onSelectDirection('BUY')"
+        >
+          BUY
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= Trade Setup ================= -->
+    <section class="space-y-6 mb-4">
+
+      <!-- Execution Type -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Execution Type</span>
+        <select
+          class="select select-bordered select-sm w-full mb-3"
+          formControlName="execution_type"
+        >
+          <option value="MARKET">Market</option>
+          <option value="LIMIT">Limit</option>
+        </select>
+      </label>
+
+      <!-- Asset -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Asset</span>
+        <input
+          type="text"
+          class="input input-bordered input-sm w-full mb-3"
+          placeholder="Search asset (EURUSD, BTCUSDT...)"
+          formControlName="asset_id"
+        />
+      </label>
+
+      <!-- Entry & Stop -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Entry Price</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            class="input input-bordered input-sm w-full"
+            placeholder="0"
+            formControlName="entry_price"
+          />
+        </label>
+
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Stop Loss</span>
+          <input
+            type="number"
+            step="any"
+            min="0"
+            class="input input-bordered input-sm w-full"
+            placeholder="0"
+            formControlName="stop_loss"
+          />
+        </label>
+      </div>
+    </section>
+
+    <!-- ================= Take Profits ================= -->
+    <section class="space-y-6 mb-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-semibold uppercase opacity-70">
+          Take Profits
+        </h3>
+
+        <button
+          type="button"
+          class="btn btn-xs btn-outline btn-info"
+          (click)="addTakeProfit()"
+          [disabled]="takeProfits.length >= MAX_TAKE_PROFITS"
+        >
+          + Add TP
+        </button>
+      </div>
+
+      <div formArrayName="take_profits" class="space-y-2 mb-2">
+        @for (tp of takeProfits.controls; track $index; let i = $index) {
+          <div
+            [formGroupName]="i"
+            class="flex gap-3 items-center"
+          >
+            <span
+              class="badge badge-outline badge-sm min-w-[48px] justify-center"
+            >
+              TP{{ i + 1 }}
+            </span>
+
+            <input
+              type="number"
+              step="any"
+              min="0"
+              class="input input-bordered input-sm flex-1"
+              placeholder="0"
+              formControlName="price"
+            />
+
+            <button
+              type="button"
+              class="btn btn-sm btn-outline btn-error"
+              (click)="removeTakeProfit(i)"
+              [disabled]="takeProfits.length === 1"
+            >
+              ✕
+            </button>
+          </div>
+        }
+      </div>
+
+      <p class="text-xs opacity-60">
+        Max {{ MAX_TAKE_PROFITS }} take profits allowed.
+      </p>
+    </section>
+
+    <!-- ================= Signal Origin ================= -->
+    <section class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Signal Source (searchable) -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Signal Source</span>
+
+          <div class="dropdown w-full">
+            <input
+              type="text"
+              class="input input-bordered input-sm w-full"
+              placeholder="Search source..."
+              formControlName="signal_source_id"
+              tabindex="0"
+            />
+
+            <ul
+              tabindex="0"
+              class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-60 overflow-y-auto"
+            >
+              @for (source of sources; track source.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="text-left"
+                    (click)="form.patchValue({ signal_source_id: source.id })"
+                  >
+                    {{ source.name }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        </label>
+
+        <!-- Provider (searchable) -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">
+            Provider <span class="opacity-60">(optional)</span>
+          </span>
+
+          <div class="dropdown w-full">
+            <input
+              type="text"
+              class="input input-bordered input-sm w-full"
+              placeholder="Search provider..."
+              formControlName="signal_provider_id"
+              tabindex="0"
+            />
+
+            <ul
+              tabindex="0"
+              class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-60 overflow-y-auto"
+            >
+              @for (provider of providers; track provider.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="text-left"
+                    (click)="form.patchValue({ signal_provider_id: provider.id })"
+                  >
+                    {{ provider.name }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        </label>
+
+      </div>
+    </section>
+  </form>
+</div>

@@ -1,0 +1,139 @@
+<div class="p-6 max-w-6xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Trading Signals</h1>
+      <p class="text-sm opacity-70">
+        Manage and review your trading signals
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">
+      + New Signal
+    </button>
+  </div>
+
+  <!-- Search -->
+  <label class="input input-sm w-64">
+    <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <g
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        stroke-width="2.5"
+        fill="none"
+        stroke="currentColor"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </g>
+    </svg>
+    <input
+      type="search"
+      placeholder="Search signals..."
+      #searchInput
+      (input)="onSearch(searchInput.value)"
+    />
+  </label>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block overflow-x-auto bg-base-100 rounded-box shadow">
+    <table class="table table-sm w-full">
+      <thead>
+      <tr>
+        <th (click)="toggleOrdering('asset')" class="cursor-pointer">Asset</th>
+        <th (click)="toggleOrdering('direction')" class="cursor-pointer">Direction</th>
+        <th (click)="toggleOrdering('entry_price')" class="cursor-pointer">Entry</th>
+        <th>Stop</th>
+        <th>Status</th>
+        <th>Source</th>
+        <th>Time</th>
+        <th class="text-right">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+
+        @if (loading()) {
+          <tr>
+            <td colspan="8">
+              <div class="flex justify-center py-10">
+                <span class="loading loading-spinner loading-md"></span>
+              </div>
+            </td>
+          </tr>
+        }
+
+        @if (!loading() && signals().length === 0) {
+          <tr>
+            <td colspan="8">
+              <div class="text-center py-10 text-sm opacity-60">
+                No trading signals found.
+              </div>
+            </td>
+          </tr>
+        }
+
+        @for (signal of signals(); track signal.id) {
+          <tr>
+            <td class="font-medium">{{ signal.asset }}</td>
+
+            <td>
+              <span
+                class="badge badge-sm"
+                [class.badge-success]="signal.direction === 'BUY'"
+                [class.badge-error]="signal.direction === 'SELL'"
+              >
+                {{ signal.direction_display }}
+              </span>
+            </td>
+
+            <td>{{ signal.entry_price }}</td>
+            <td>{{ signal.stop_loss }}</td>
+
+            <td>
+              <span class="badge badge-sm badge-outline">
+                {{ signal.status_display }}
+              </span>
+            </td>
+
+            <td>{{ signal.signal_source.name }}</td>
+            <td class="text-sm opacity-70">
+              {{ signal.signal_time | date:'short' }}
+            </td>
+
+            <td class="text-right space-x-2">
+              <button class="btn btn-xs btn-outline" (click)="onEdit(signal)">
+                Edit
+              </button>
+              <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(signal)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+      <button class="btn btn-sm" [disabled]="page() === 1" (click)="changePage(page() - 1)">
+        Prev
+      </button>
+
+      <span class="text-sm opacity-70">
+        Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}
+      </span>
+
+      <button
+        class="btn btn-sm"
+        [disabled]="page() >= Math.ceil(total() / pageSize())"
+        (click)="changePage(page() + 1)"
+      >
+        Next
+      </button>
+    </div>
+  }
+</div>

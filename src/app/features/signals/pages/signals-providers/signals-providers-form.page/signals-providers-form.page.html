@@ -1,0 +1,123 @@
+<div class="p-6 max-w-3xl mx-auto space-y-8">
+  <div>
+    <h1 class="text-2xl font-semibold">
+      {{ providerId ? 'Edit Signal Provider' : 'New Signal Provider' }}
+    </h1>
+    <p class="text-sm text-base-content/70">
+      Define the person or identity that emits trading signals.
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="space-y-10"
+  >
+    <section class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <label class="form-control">
+          <span class="label-text text-sm mb-2 block">
+            Signal Source <span class="text-error">*</span>
+          </span>
+
+          @if (sources().length) {
+            <select class="select select-bordered select-sm w-full"
+                    formControlName="signal_source_id"
+                    [class.select-error]="form.get('signal_source_id')?.invalid && form.get('signal_source_id')?.touched"
+            >
+              <option value="" disabled selected>
+                Select a signal source
+              </option>
+
+              @for (s of sources(); track s.id) {
+                <option [value]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          } @else {
+            <select class="select select-bordered select-sm w-full" disabled>
+              <option>Loading sources...</option>
+            </select>
+          }
+
+          @if (form.get('signal_source_id')?.invalid && form.get('signal_source_id')?.touched) {
+            <span class="text-xs text-error mt-1">
+              Signal source is required
+            </span>
+          }
+        </label>
+
+        <label class="form-control">
+          <span class="label-text text-sm mb-2 block">Name</span>
+          <input
+            type="text"
+            class="input input-bordered input-sm w-full"
+            formControlName="name"
+            [disabled]="form.get('is_anonymous')?.value"
+          />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <label class="form-control">
+          <span class="label-text text-sm mb-2 block">Alias / Nickname</span>
+          <input
+            type="text"
+            class="input input-bordered input-sm w-full"
+            formControlName="alias"
+            [disabled]="form.get('is_anonymous')?.value"
+          />
+        </label>
+
+        <label class="form-control">
+          <span class="label-text text-sm mb-2 block">Experience Level</span>
+          <select
+            class="select select-bordered select-sm w-full"
+            formControlName="experience_level"
+          >
+            <option value="">Unknown</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="pro">Pro</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="form-control w-full">
+        <span class="label-text text-sm block mb-2">Notes</span>
+        <textarea
+          class="textarea textarea-bordered w-full mb-3"
+          rows="4"
+          formControlName="notes"
+        ></textarea>
+      </label>
+
+      <label class="label cursor-pointer gap-3">
+        <span class="label-text">Anonymous provider</span>
+        <input
+          type="checkbox"
+          class="toggle toggle-sm"
+          formControlName="is_anonymous"
+        />
+      </label>
+    </section>
+
+    <!-- Actions -->
+    <div class="flex justify-end gap-3 pt-4">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        (click)="onCancel()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="btn btn-primary"
+        [disabled]="form.invalid || submitting"
+      >
+        Save
+      </button>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,25 @@
+@if (toasts().length) {
+  <div class="toast toast-bottom toast-end z-50 space-y-2">
+    @for (t of toasts(); track t.id) {
+      <div
+        class="
+          alert shadow-lg
+          animate-in fade-in slide-in-from-bottom-2
+          duration-300
+        "
+        [class.alert-success]="t.type === 'success'"
+        [class.alert-error]="t.type === 'error'"
+        [class.alert-info]="t.type === 'info'"
+      >
+        <span class="text-sm">{{ t.message }}</span>
+
+        <button
+          class="btn btn-xs btn-ghost ml-2"
+          (click)="remove(t.id)"
+        >
+          ✕
+        </button>
+      </div>
+    }
+  </div>
+}

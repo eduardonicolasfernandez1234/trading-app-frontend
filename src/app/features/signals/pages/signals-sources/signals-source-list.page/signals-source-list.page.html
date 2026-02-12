@@ -1,0 +1,273 @@
+<div class="p-6 max-w-5xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Signal Sources</h1>
+      <p class="text-sm opacity-70">
+        Manage your trading signal origins
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">
+      + New Source
+    </button>
+  </div>
+
+  <!-- Search Table -->
+  <label class="input input-sm">
+    <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <g
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        stroke-width="2.5"
+        fill="none"
+        stroke="currentColor"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </g>
+    </svg>
+    <input class="input-sm w-64"
+           type="search"
+           placeholder="Search signal sources..."
+           #searchInput
+           (input)="onSearch(searchInput.value)"/>
+  </label>
+  <!-- Table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+    <table class="table table-sm w-full">
+      <thead>
+
+      <tr>
+        <th
+          class="cursor-pointer select-none"
+          (click)="toggleOrdering('name')"
+        >
+          Name
+          <span class="ml-1 text-xs opacity-60">
+            @if (ordering() === 'name') {
+              ↑
+            }
+
+            @if (ordering() === '-name') {
+              ↓
+            }
+          </span>
+        </th>
+
+        <th
+          class="cursor-pointer select-none"
+          (click)="toggleOrdering('platform')"
+        >
+          Platform
+          <span class="ml-1 text-xs opacity-60">
+            @if (ordering() === 'platform') {
+              ↑
+            }
+
+            @if (ordering() === '-platform') {
+              ↓
+            }
+          </span>
+        </th>
+
+        <th
+          class="cursor-pointer select-none"
+          (click)="toggleOrdering('signal_style')"
+        >
+          Style
+          <span class="ml-1 text-xs opacity-60">
+            @if (ordering() === 'signal_style') {
+              ↑
+            }
+
+            @if (ordering() === '-signal_style') {
+              ↓
+            }
+          </span>
+        </th>
+
+        <th
+          class="cursor-pointer select-none"
+          (click)="toggleOrdering('risk_profile')"
+        >
+          Risk
+          <span class="ml-1 text-xs opacity-60">
+            @if (ordering() === 'risk_profile') {
+              ↑
+            }
+
+            @if (ordering() === '-risk_profile') {
+              ↓
+            }
+          </span>
+        </th>
+
+        <th
+          class="cursor-pointer select-none"
+          (click)="toggleOrdering('is_private')"
+        >
+          Private
+          <span class="ml-1 text-xs opacity-60">
+            @if (ordering() === 'is_private') {
+              ↑
+            }
+
+            @if (ordering() === '-is_private') {
+              ↓
+            }
+          </span>
+        </th>
+
+        <th class="text-right">Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+
+        @if (loading()) {
+          <tr>
+            <td colspan="6">
+              <div class="flex justify-center py-10">
+                <span class="loading loading-spinner loading-md"></span>
+              </div>
+            </td>
+          </tr>
+        }
+
+        @if (!loading() && sources().length === 0) {
+          <tr>
+            <td colspan="6">
+              <div class="text-center py-10 text-sm opacity-60">
+                No signal sources found.
+              </div>
+            </td>
+          </tr>
+        }
+
+        @if (!loading() && sources().length) {
+          @for (source of sources(); track source.id) {
+            <tr>
+              <td class="font-medium">{{ source.name }}</td>
+              <td>{{ source.platform_display }}</td>
+              <td>{{ source.signal_style_display || '—' }}</td>
+              <td>{{ source.risk_profile_display || '—' }}</td>
+              <td>
+                <span
+                  class="badge badge-sm"
+                  [class.badge-success]="source.is_private"
+                  [class.badge-ghost]="!source.is_private"
+                >
+                  {{ source.is_private ? 'Private' : 'Public' }}
+                </span>
+              </td>
+              <td class="text-right space-x-2">
+                <button
+                  class="btn btn-xs btn-outline"
+                  (click)="onEdit(source.id)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="btn btn-xs btn-outline btn-error"
+                  (click)="onDelete(source.id)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="block md:hidden space-y-4">
+    @if (loading()) {
+      <div class="flex justify-center py-10">
+        <span class="loading loading-spinner loading-md"></span>
+      </div>
+    }
+
+    @if (!loading() && sources().length === 0) {
+      <div class="text-center py-10 text-sm opacity-60">
+        No signal sources found.
+      </div>
+    }
+
+    @if (!loading() && sources().length) {
+      @for (source of sources(); track source.id) {
+        <div class="card shadow-md bg-base-100">
+          <div class="card-body p-4 space-y-3">
+
+            <!-- Header -->
+            <div class="flex justify-between items-start gap-2">
+              <h2 class="card-title text-base leading-tight">
+                {{ source.name }}
+              </h2>
+
+              <span
+                class="badge badge-sm"
+                [class.badge-success]="source.is_private"
+                [class.badge-ghost]="!source.is_private"
+              >
+                {{ source.is_private ? 'Private' : 'Public' }}
+              </span>
+            </div>
+
+            <!-- Meta info -->
+            <div class="text-sm opacity-70 space-y-1">
+              <div><span class="font-medium">Platform:</span> {{ source.platform_display }}</div>
+              <div><span class="font-medium">Style:</span> {{ source.signal_style_display || '—' }}</div>
+              <div><span class="font-medium">Risk:</span> {{ source.risk_profile_display || '—' }}</div>
+            </div>
+
+            <div class="divider my-0"></div>
+
+            <!-- Actions -->
+            <div class="flex justify-end gap-3">
+              <button class="btn btn-xs btn-outline" (click)="onEdit(source.id)">
+                Edit
+              </button>
+              <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(source.id)">
+                Delete
+              </button>
+            </div>
+
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+
+      <button
+        class="btn btn-sm"
+        [disabled]="page() === 1"
+        (click)="changePage(page() - 1)"
+      >
+        Prev
+      </button>
+
+      <span class="text-sm opacity-70">
+      Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}
+    </span>
+
+      <button
+        class="btn btn-sm"
+        [disabled]="page() >= Math.ceil(total() / pageSize())"
+        (click)="changePage(page() + 1)"
+      >
+        Next
+      </button>
+
+    </div>
+  }
+</div>
