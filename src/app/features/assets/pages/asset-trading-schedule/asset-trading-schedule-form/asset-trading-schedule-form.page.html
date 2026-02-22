@@ -1,0 +1,71 @@
+<div class="p-6 max-w-3xl mx-auto space-y-8">
+
+  <div>
+    <h1 class="text-2xl font-semibold">
+      {{ scheduleId ? 'Edit Trading Schedule' : 'New Trading Schedule' }}
+    </h1>
+    <p class="text-sm opacity-70">
+      Configure trading days and time ranges for an asset
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <label class="form-control">
+        <span class="label-text">Asset *</span>
+        <select class="select select-bordered select-sm"
+                formControlName="asset_id">
+          <option value="" disabled selected>Select asset</option>
+          @for (asset of assets(); track asset.id) {
+            <option [value]="asset.id">
+              {{ asset.symbol }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text">Day *</span>
+        <select class="select select-bordered select-sm"
+                formControlName="day_of_week">
+          @for (day of days; track day.value) {
+            <option [value]="day.value">
+              {{ day.label }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text">Start Time *</span>
+        <input type="time"
+               class="input input-bordered input-sm"
+               formControlName="start_time"/>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text">End Time *</span>
+        <input type="time"
+               class="input input-bordered input-sm"
+               formControlName="end_time"/>
+      </label>
+
+    </div>
+
+    <div class="flex justify-end gap-3 pt-4">
+      <button type="button"
+              class="btn btn-ghost"
+              (click)="onCancel()">
+        Cancel
+      </button>
+
+      <button class="btn btn-primary"
+              [disabled]="form.invalid || submitting">
+        Save
+      </button>
+    </div>
+
+  </form>
+</div>

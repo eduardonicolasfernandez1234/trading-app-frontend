@@ -1,0 +1,62 @@
+<div class="p-6 max-w-2xl mx-auto space-y-8">
+
+  <div>
+    <h1 class="text-2xl font-semibold">
+      {{ assetTypeId ? 'Edit Asset Type' : 'New Asset Type' }}
+    </h1>
+    <p class="text-sm opacity-70">
+      Define asset categories like Forex, Crypto, Commodities, etc.
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="space-y-6"
+  >
+
+    <label class="form-control">
+      <span class="label-text text-sm mb-2 block">
+        Name <span class="text-error">*</span>
+      </span>
+      <input
+        type="text"
+        class="input input-bordered input-sm w-full"
+        formControlName="name"
+        [class.input-error]="form.get('name')?.invalid && form.get('name')?.touched"
+      />
+      @if (form.get('name')?.invalid && form.get('name')?.touched) {
+        <span class="text-xs text-error mt-1">
+          Name is required
+        </span>
+      }
+    </label>
+
+    <label class="form-control">
+      <span class="label-text text-sm mb-2 block">Description</span>
+      <textarea
+        class="textarea textarea-bordered w-full"
+        rows="4"
+        formControlName="description"
+      ></textarea>
+    </label>
+
+    <div class="flex justify-end gap-3 pt-4">
+      <button
+        type="button"
+        class="btn btn-ghost"
+        (click)="onCancel()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="btn btn-primary"
+        [disabled]="form.invalid || submitting"
+      >
+        Save
+      </button>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,73 @@
+<div class="p-6 max-w-3xl mx-auto space-y-8">
+
+  <div>
+    <h1 class="text-2xl font-semibold">
+      {{ swapId ? 'Edit Asset Swap' : 'New Asset Swap' }}
+    </h1>
+    <p class="text-sm opacity-70">
+      Configure swap values for an asset
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <label class="form-control">
+        <span class="label-text">Asset *</span>
+        <select class="select select-bordered select-sm"
+                formControlName="asset_id">
+          <option value="" disabled selected>Select asset</option>
+          @for (asset of assets(); track asset.id) {
+            <option [value]="asset.id">
+              {{ asset.symbol }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text">Triple Swap Day *</span>
+        <select class="select select-bordered select-sm"
+                formControlName="triple_swap_day">
+          @for (day of days; track day.value) {
+            <option [value]="day.value">
+              {{ day.label }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text">Swap Long *</span>
+        <input type="number"
+               step="0.00001"
+               class="input input-bordered input-sm"
+               formControlName="swap_long"/>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text">Swap Short *</span>
+        <input type="number"
+               step="0.00001"
+               class="input input-bordered input-sm"
+               formControlName="swap_short"/>
+      </label>
+
+    </div>
+
+    <div class="flex justify-end gap-3 pt-4">
+      <button type="button"
+              class="btn btn-ghost"
+              (click)="onCancel()">
+        Cancel
+      </button>
+
+      <button class="btn btn-primary"
+              [disabled]="form.invalid || submitting">
+        Save
+      </button>
+    </div>
+
+  </form>
+</div>

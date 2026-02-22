@@ -19,6 +19,12 @@ export const routes: Routes = [
             .then(m => m.SIGNALS_ROUTES),
       },
       {
+        path: 'assets',
+        loadChildren: () =>
+          import('./features/assets/assets.routes')
+            .then(m => m.ASSETS_ROUTES),
+      },
+      {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full',

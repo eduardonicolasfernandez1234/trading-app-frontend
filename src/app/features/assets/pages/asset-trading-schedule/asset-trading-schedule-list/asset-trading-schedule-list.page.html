@@ -1,0 +1,123 @@
+<div class="p-6 max-w-6xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Trading Schedules</h1>
+      <p class="text-sm opacity-70">
+        Manage asset trading sessions
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">
+      + New Schedule
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-col md:flex-row gap-4">
+
+    <label class="input input-sm">
+      <input
+        type="search"
+        placeholder="Search by asset..."
+        #searchInput
+        (input)="onSearch(searchInput.value)"
+      />
+    </label>
+
+    <select class="select select-bordered select-sm"
+            (change)="onAssetFilter($event)">
+      <option value="">All Assets</option>
+      @for (asset of assets(); track asset.id) {
+        <option [value]="asset.id">
+          {{ asset.symbol }}
+        </option>
+      }
+    </select>
+
+    <select class="select select-bordered select-sm"
+            (change)="onDayFilter($event)">
+      <option value="">All Days</option>
+      @for (day of days; track day.value) {
+        <option [value]="day.value">
+          {{ day.label }}
+        </option>
+      }
+    </select>
+
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table table-sm w-full">
+        <thead>
+        <tr>
+          <th (click)="toggleOrdering('asset__symbol')" class="cursor-pointer">
+            Asset
+          </th>
+          <th (click)="toggleOrdering('day_of_week')" class="cursor-pointer">
+            Day
+          </th>
+          <th (click)="toggleOrdering('start_time')" class="cursor-pointer">
+            Start
+          </th>
+          <th (click)="toggleOrdering('end_time')" class="cursor-pointer">
+            End
+          </th>
+          <th (click)="toggleOrdering('created_at')" class="cursor-pointer text-right">
+            Created
+          </th>
+          <th class="text-right">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+          @if (loading()) {
+            <tr>
+              <td colspan="6" class="text-center py-10">
+                <span class="loading loading-spinner loading-md"></span>
+              </td>
+            </tr>
+          }
+
+          @if (!loading() && schedules().length === 0) {
+            <tr>
+              <td colspan="6" class="text-center py-10 opacity-60">
+                No trading schedules found.
+              </td>
+            </tr>
+          }
+
+          @for (schedule of schedules(); track schedule.id) {
+            <tr>
+              <td class="font-medium">
+                {{ schedule.asset.symbol }}
+              </td>
+              <td>{{ schedule.day_of_week_display }}</td>
+              <td>{{ schedule.start_time }}</td>
+              <td>{{ schedule.end_time }}</td>
+              <td class="text-right text-sm opacity-70">
+                {{ schedule.created_at | date:'short' }}
+              </td>
+              <td class="text-right space-x-2">
+                <button class="btn btn-xs btn-outline"
+                        (click)="onEdit(schedule.id)">
+                  Edit
+                </button>
+                <button class="btn btn-xs btn-outline btn-error"
+                        (click)="onDelete(schedule.id)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

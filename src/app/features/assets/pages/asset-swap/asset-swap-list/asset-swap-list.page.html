@@ -1,0 +1,240 @@
+<div class="p-6 max-w-6xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Asset Swaps</h1>
+      <p class="text-sm opacity-70">
+        Manage historical swap configurations
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">
+      + New Swap
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-col md:flex-row gap-4 md:items-center">
+
+    <!-- Search -->
+    <label class="input input-sm">
+      <svg class="h-[1em] opacity-50"
+           xmlns="http://www.w3.org/2000/svg"
+           viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"
+                stroke="currentColor"
+                stroke-width="2.5"
+                fill="none"/>
+        <path d="m21 21-4.3-4.3"
+              stroke="currentColor"
+              stroke-width="2.5"/>
+      </svg>
+
+      <input
+        class="input-sm w-64"
+        type="search"
+        placeholder="Search by asset..."
+        #searchInput
+        (input)="onSearch(searchInput.value)"
+      />
+    </label>
+
+    <!-- Asset filter -->
+    <select
+      class="select select-bordered select-sm w-64"
+      (change)="onAssetFilter($event)"
+    >
+      <option value="">All Assets</option>
+      @for (asset of assets(); track asset.id) {
+        <option [value]="asset.id">
+          {{ asset.symbol }}
+        </option>
+      }
+    </select>
+
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table table-sm w-full">
+
+        <thead>
+        <tr>
+
+          <th
+            class="cursor-pointer"
+            (click)="toggleOrdering('asset__symbol')"
+          >
+            Asset
+            <span class="ml-1 text-xs opacity-60">
+              @if (ordering() === 'asset__symbol') {
+                ↑
+              }
+              @if (ordering() === '-asset__symbol') {
+                ↓
+              }
+            </span>
+          </th>
+
+          <th
+            class="cursor-pointer"
+            (click)="toggleOrdering('swap_long')"
+          >
+            Swap Long
+          </th>
+
+          <th
+            class="cursor-pointer"
+            (click)="toggleOrdering('swap_short')"
+          >
+            Swap Short
+          </th>
+
+          <th
+            class="cursor-pointer"
+            (click)="toggleOrdering('triple_swap_day')"
+          >
+            Triple Day
+          </th>
+
+          <th
+            class="cursor-pointer text-right"
+            (click)="toggleOrdering('created_at')"
+          >
+            Created
+          </th>
+
+          <th class="text-right">Actions</th>
+
+        </tr>
+        </thead>
+
+        <tbody>
+
+          @if (loading()) {
+            <tr>
+              <td colspan="6" class="py-10 text-center">
+                <span class="loading loading-spinner loading-md"></span>
+              </td>
+            </tr>
+          }
+
+          @if (!loading() && swaps().length === 0) {
+            <tr>
+              <td colspan="6" class="py-10 text-center opacity-60">
+                No swap configurations found.
+              </td>
+            </tr>
+          }
+
+          @for (swap of swaps(); track swap.id) {
+            <tr>
+              <td class="font-medium">
+                {{ swap.asset.symbol }}
+              </td>
+              <td>{{ swap.swap_long }}</td>
+              <td>{{ swap.swap_short }}</td>
+              <td>{{ swap.triple_swap_day_display }}</td>
+              <td class="text-right text-sm opacity-70">
+                {{ swap.created_at | date:'short' }}
+              </td>
+              <td class="text-right space-x-2">
+                <button
+                  class="btn btn-xs btn-outline"
+                  (click)="onEdit(swap.id)"
+                >
+                  Edit
+                </button>
+
+                <button
+                  class="btn btn-xs btn-outline btn-error"
+                  (click)="onDelete(swap.id)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="block md:hidden space-y-4">
+
+    @for (swap of swaps(); track swap.id) {
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-4 space-y-2">
+
+          <div class="flex justify-between items-center">
+            <h2 class="font-semibold">
+              {{ swap.asset.symbol }}
+            </h2>
+            <span class="badge badge-sm badge-ghost">
+              {{ swap.triple_swap_day_display }}
+            </span>
+          </div>
+
+          <div class="text-sm opacity-70">
+            <div>Long: {{ swap.swap_long }}</div>
+            <div>Short: {{ swap.swap_short }}</div>
+          </div>
+
+          <div class="text-xs opacity-60">
+            Created: {{ swap.created_at | date:'shortDate' }}
+          </div>
+
+          <div class="divider my-1"></div>
+
+          <div class="flex justify-end gap-3">
+            <button
+              class="btn btn-xs btn-outline"
+              (click)="onEdit(swap.id)"
+            >
+              Edit
+            </button>
+
+            <button
+              class="btn btn-xs btn-outline btn-error"
+              (click)="onDelete(swap.id)"
+            >
+              Delete
+            </button>
+          </div>
+
+        </div>
+      </div>
+    }
+
+  </div>
+
+  <!-- Pagination -->
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+      <button
+        class="btn btn-sm"
+        [disabled]="page() === 1"
+        (click)="changePage(page() - 1)"
+      >
+        Prev
+      </button>
+
+      <span class="text-sm opacity-70">
+        Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}
+      </span>
+
+      <button
+        class="btn btn-sm"
+        [disabled]="page() >= Math.ceil(total() / pageSize())"
+        (click)="changePage(page() + 1)"
+      >
+        Next
+      </button>
+    </div>
+  }
+
+</div>
