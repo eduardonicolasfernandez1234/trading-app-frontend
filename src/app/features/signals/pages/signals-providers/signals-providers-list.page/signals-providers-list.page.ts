@@ -52,8 +52,8 @@ export class SignalsProviderListPage implements OnInit {
     this.loading.set(true);
 
     const params: any = {
-      limit: this.pageSize(),
-      offset: (this.page() - 1) * this.pageSize(),
+      page: this.page(),
+      page_size: this.pageSize(),
     };
 
     if (this.search()) params.search = this.search();

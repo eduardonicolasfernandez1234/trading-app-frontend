@@ -1,0 +1,270 @@
+<div class="p-6 max-w-2xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-semibold">My Account</h1>
+    <p class="text-sm text-base-content/60">Manage your account information and preferences.</p>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  }
+
+  @if (!loading()) {
+
+    <!-- ========== Account ========== -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <h2 class="card-title text-base">Account</h2>
+
+        <form [formGroup]="accountForm" (ngSubmit)="onSaveAccount()" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Email</span>
+              <input type="email" class="input input-bordered input-sm w-full" formControlName="email" />
+              @if (accountForm.get('email')?.touched && accountForm.get('email')?.hasError('email')) {
+                <span class="text-error text-xs mt-1">Enter a valid email.</span>
+              }
+            </label>
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Role</span>
+              <select class="select select-bordered select-sm w-full" formControlName="role">
+                @for (r of roles; track r.value) {
+                  <option [value]="r.value">{{ r.label }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="accountForm.invalid || savingAccount()">
+              @if (savingAccount()) { <span class="loading loading-spinner loading-xs"></span> }
+              Save Account
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========== Change Password ========== -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <h2 class="card-title text-base">Change Password</h2>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="space-y-4">
+          <label class="form-control">
+            <span class="label-text text-sm mb-1 block">Current Password</span>
+            <input type="password" class="input input-bordered input-sm w-full" formControlName="current_password" />
+          </label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">New Password</span>
+              <input type="password" class="input input-bordered input-sm w-full" formControlName="new_password" />
+              @if (passwordForm.get('new_password')?.touched && passwordForm.get('new_password')?.hasError('minlength')) {
+                <span class="text-error text-xs mt-1">Minimum 8 characters.</span>
+              }
+            </label>
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Confirm New Password</span>
+              <input type="password" class="input input-bordered input-sm w-full" formControlName="new_password2" />
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="passwordForm.invalid || savingPassword()">
+              @if (savingPassword()) { <span class="loading loading-spinner loading-xs"></span> }
+              Change Password
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========== Personal Profile ========== -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <div>
+          <h2 class="card-title text-base">Personal Profile</h2>
+          @if (!profile()) {
+            <p class="text-sm text-base-content/60">No profile yet — fill in the form to create one.</p>
+          }
+        </div>
+
+        <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Display Name</span>
+              <input type="text" class="input input-bordered input-sm w-full" formControlName="display_name" placeholder="John Trader" />
+            </label>
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Country</span>
+              <input type="text" class="input input-bordered input-sm w-full" formControlName="country" placeholder="Bolivia" />
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Timezone</span>
+              <select class="select select-bordered select-sm w-full" formControlName="timezone">
+                @for (tz of timezones; track tz) { <option [value]="tz">{{ tz }}</option> }
+              </select>
+            </label>
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Years of Experience</span>
+              <input type="number" class="input input-bordered input-sm w-full" formControlName="experience_years" min="0" max="60" />
+            </label>
+          </div>
+          <label class="form-control">
+            <span class="label-text text-sm mb-1 block">Notes</span>
+            <textarea class="textarea textarea-bordered w-full" rows="3" formControlName="notes" placeholder="About yourself, trading style, goals…"></textarea>
+          </label>
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="profileForm.invalid || savingProfile()">
+              @if (savingProfile()) { <span class="loading loading-spinner loading-xs"></span> }
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========== Trading Preferences ========== -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <h2 class="card-title text-base">Trading Preferences</h2>
+
+        <form [formGroup]="prefsForm" (ngSubmit)="onSavePrefs()" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Preferred Assets</span>
+              <input type="text" class="input input-bordered input-sm w-full" formControlName="preferred_assets" placeholder="XAUUSD, BTCUSDT, EURUSD" />
+              <p class="text-xs opacity-50 mt-1">Comma-separated symbols.</p>
+            </label>
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Preferred Sessions</span>
+              <input type="text" class="input input-bordered input-sm w-full" formControlName="preferred_sessions" placeholder="London, New York" />
+              <p class="text-xs opacity-50 mt-1">Comma-separated session names.</p>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-6">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="allow_crypto" />
+              <span class="text-sm">Allow Crypto</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="allow_forex" />
+              <span class="text-sm">Allow Forex</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="auto_close_enabled" />
+              <span class="text-sm">Auto Close Enabled</span>
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="savingPrefs()">
+              @if (savingPrefs()) { <span class="loading loading-spinner loading-xs"></span> }
+              Save Preferences
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========== Risk Profile ========== -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <h2 class="card-title text-base">Risk Profile</h2>
+
+        <form [formGroup]="riskForm" (ngSubmit)="onSaveRisk()" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Risk Per Trade (%)</span>
+              <input type="number" step="0.1" min="0" class="input input-bordered input-sm w-full" formControlName="risk_per_trade_percent" placeholder="1.50" />
+            </label>
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Max Daily Drawdown (%)</span>
+              <input type="number" step="0.1" min="0" class="input input-bordered input-sm w-full" formControlName="max_daily_drawdown_percent" placeholder="5.00" />
+            </label>
+            <label class="form-control">
+              <span class="label-text text-sm mb-1 block">Max Open Trades</span>
+              <input type="number" min="1" class="input input-bordered input-sm w-full" formControlName="max_open_trades" />
+            </label>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" class="checkbox checkbox-sm" formControlName="use_risk_suggestions" />
+            <span class="text-sm">Use Risk Suggestions</span>
+          </label>
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="riskForm.invalid || savingRisk()">
+              @if (savingRisk()) { <span class="loading loading-spinner loading-xs"></span> }
+              Save Risk Profile
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========== Notification Settings ========== -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <h2 class="card-title text-base">Notification Settings</h2>
+
+        <form [formGroup]="notificationsForm" (ngSubmit)="onSaveNotifications()" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="notify_trade_open" />
+              <span class="text-sm">Notify on Trade Open</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="notify_trade_close" />
+              <span class="text-sm">Notify on Trade Close</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="notify_drawdown_alert" />
+              <span class="text-sm">Drawdown Alerts</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="email_notifications" />
+              <span class="text-sm">Email Notifications</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="checkbox checkbox-sm" formControlName="push_notifications" />
+              <span class="text-sm">Push Notifications</span>
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="savingNotifications()">
+              @if (savingNotifications()) { <span class="loading loading-spinner loading-xs"></span> }
+              Save Notifications
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ========== Danger Zone ========== -->
+    <div class="card bg-base-100 shadow border border-error/30">
+      <div class="card-body space-y-4">
+        <h2 class="card-title text-base text-error">Danger Zone</h2>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <p class="font-medium text-sm">Sign out</p>
+            <p class="text-xs text-base-content/60">End your current session.</p>
+          </div>
+          <button class="btn btn-outline btn-sm shrink-0" (click)="onLogout()">Sign Out</button>
+        </div>
+
+        <div class="divider my-0"></div>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <p class="font-medium text-sm">Delete Account</p>
+            <p class="text-xs text-base-content/60">Permanently delete your account and all data. Cannot be undone.</p>
+          </div>
+          <button class="btn btn-error btn-outline btn-sm shrink-0" (click)="onDeleteAccount()">Delete Account</button>
+        </div>
+      </div>
+    </div>
+
+  }
+</div>

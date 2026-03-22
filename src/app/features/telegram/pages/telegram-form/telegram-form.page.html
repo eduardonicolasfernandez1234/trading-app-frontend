@@ -1,0 +1,114 @@
+<div class="p-6 max-w-xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-semibold">
+      {{ accountId ? 'Edit Telegram Account' : 'Add Telegram Account' }}
+    </h1>
+    <p class="text-sm opacity-70">
+      You need a Telegram app API ID and hash. Get them at
+      <span class="font-mono text-xs">my.telegram.org → API development tools</span>.
+    </p>
+  </div>
+
+  @if (loading) {
+    <div class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  }
+
+  @if (!loading) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+
+      <!-- Name -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Account Name <span class="text-error">*</span></span>
+        <input
+          type="text"
+          class="input input-bordered input-sm w-full"
+          placeholder="e.g. Main Trading Account"
+          formControlName="name"
+        />
+        @if (form.get('name')?.invalid && form.get('name')?.touched) {
+          <p class="text-error text-xs mt-1">Name is required.</p>
+        }
+      </label>
+
+      <!-- Phone Number -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">Phone Number <span class="text-error">*</span></span>
+        <input
+          type="text"
+          class="input input-bordered input-sm w-full"
+          placeholder="+59178535699"
+          formControlName="phone_number"
+        />
+        <p class="text-xs opacity-60 mt-1">International format with country code (e.g. +1 for USA).</p>
+        @if (form.get('phone_number')?.invalid && form.get('phone_number')?.touched) {
+          <p class="text-error text-xs mt-1">Valid phone number required (e.g. +59178535699).</p>
+        }
+      </label>
+
+      <!-- API ID -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">API ID <span class="text-error">*</span></span>
+        <input
+          type="number"
+          class="input input-bordered input-sm w-full"
+          placeholder="12345678"
+          formControlName="api_id"
+        />
+        @if (form.get('api_id')?.invalid && form.get('api_id')?.touched) {
+          <p class="text-error text-xs mt-1">Valid API ID required.</p>
+        }
+      </label>
+
+      <!-- API Hash -->
+      <label class="form-control w-full">
+        <span class="label-text text-sm mb-2 block">API Hash <span class="text-error">*</span></span>
+        <div class="relative">
+          <input
+            [type]="showApiHash ? 'text' : 'password'"
+            class="input input-bordered input-sm w-full pr-10"
+            placeholder="abcdef1234567890abcdef1234567890"
+            formControlName="api_hash"
+          />
+          <button
+            type="button"
+            class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-ghost btn-xs"
+            (click)="showApiHash = !showApiHash"
+          >
+            <ng-icon [name]="showApiHash ? 'heroEyeSlash' : 'heroEye'" size="14" />
+          </button>
+        </div>
+        <p class="text-xs opacity-60 mt-1">32-character hash from my.telegram.org.</p>
+        @if (form.get('api_hash')?.invalid && form.get('api_hash')?.touched) {
+          <p class="text-error text-xs mt-1">API Hash must be at least 32 characters.</p>
+        }
+      </label>
+
+      <!-- Info alert (only on create) -->
+      @if (!accountId) {
+        <div class="alert alert-info text-sm">
+          <ng-icon name="heroExclamationCircle" size="16" />
+          After saving, you'll be redirected to the authentication wizard to link your Telegram account.
+        </div>
+      }
+
+      <!-- Actions -->
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="submitting">
+          @if (submitting) {
+            <span class="loading loading-spinner loading-xs"></span>
+          }
+          {{ accountId ? 'Save Changes' : 'Create & Authenticate' }}
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="onCancel()" [disabled]="submitting">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+  }
+
+</div>

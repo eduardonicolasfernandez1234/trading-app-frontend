@@ -35,9 +35,4 @@ export class AssetService {
     return this.api.delete(`${this.baseUrl}${id}/`);
   }
 
-  quickSearch(params?: any) {
-    return this.api.get<Asset[]>(`${this.baseUrl}quick-search/`, {
-      params,
-    });
-  }
 }

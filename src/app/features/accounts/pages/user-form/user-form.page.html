@@ -1,0 +1,97 @@
+<div class="p-6 max-w-2xl mx-auto space-y-8">
+
+  <div>
+    <h1 class="text-2xl font-semibold">{{ userId ? 'Edit User' : 'New User' }}</h1>
+    <p class="text-sm opacity-70">{{ userId ? 'Update user account details' : 'Create a new user account' }}</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+
+    <label class="form-control">
+      <span class="label-text text-sm mb-2 block">Email <span class="text-error">*</span></span>
+      <input
+        type="email"
+        class="input input-bordered input-sm w-full"
+        formControlName="email"
+        placeholder="user@example.com"
+        [class.input-error]="form.get('email')?.invalid && form.get('email')?.touched"
+      />
+      @if (form.get('email')?.invalid && form.get('email')?.touched) {
+        <span class="text-xs text-error mt-1">Valid email is required</span>
+      }
+    </label>
+
+    <label class="form-control">
+      <span class="label-text text-sm mb-2 block">Role <span class="text-error">*</span></span>
+      <select class="select select-bordered select-sm w-full" formControlName="role">
+        @for (role of roles; track role) {
+          <option [value]="role">{{ role }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div class="form-control">
+        <label class="label cursor-pointer justify-start gap-3">
+          <input type="checkbox" class="checkbox checkbox-sm" formControlName="is_active" />
+          <span class="label-text">Active account</span>
+        </label>
+      </div>
+      <div class="form-control">
+        <label class="label cursor-pointer justify-start gap-3">
+          <input type="checkbox" class="checkbox checkbox-sm" formControlName="is_staff" />
+          <span class="label-text">Staff (admin panel access)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="divider text-sm opacity-60">{{ userId ? 'Change Password (optional)' : 'Password' }}</div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">
+          Password @if (!userId) { <span class="text-error">*</span> }
+        </span>
+        <div class="relative">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            class="input input-bordered input-sm w-full pr-10"
+            formControlName="password"
+            placeholder="{{ userId ? 'Leave blank to keep current' : 'Min 8 characters' }}"
+            [class.input-error]="form.get('password')?.invalid && form.get('password')?.touched"
+          />
+          <button
+            type="button"
+            class="absolute right-2 top-1/2 -translate-y-1/2 opacity-50 hover:opacity-100"
+            (click)="showPassword = !showPassword"
+          >
+            {{ showPassword ? '🙈' : '👁' }}
+          </button>
+        </div>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">
+          Confirm Password @if (!userId) { <span class="text-error">*</span> }
+        </span>
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          class="input input-bordered input-sm w-full"
+          formControlName="password2"
+          placeholder="Repeat password"
+        />
+      </label>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-4">
+      <button type="button" class="btn btn-ghost" (click)="onCancel()">Cancel</button>
+      <button class="btn btn-primary" [disabled]="form.invalid || submitting">
+        @if (submitting) {
+          <span class="loading loading-spinner loading-xs"></span>
+        }
+        Save
+      </button>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,150 @@
+<div class="p-6 max-w-7xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Trades</h1>
+      <p class="text-sm opacity-70">Track your trading positions</p>
+    </div>
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">+ New Trade</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-3">
+    <label class="input input-sm">
+      <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/>
+        <path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <input
+        class="input-sm w-48"
+        type="search"
+        placeholder="Search trades..."
+        #searchInput
+        (input)="onSearch(searchInput.value)"
+      />
+    </label>
+
+    <select class="select select-sm select-bordered" #accountFilter (change)="onFilterAccount(accountFilter.value)">
+      <option value="">All accounts</option>
+      @for (acc of accounts(); track acc.id) {
+        <option [value]="acc.id">{{ acc.name }}</option>
+      }
+    </select>
+
+    <select class="select select-sm select-bordered" #statusFilter (change)="onFilterStatus(statusFilter.value)">
+      <option value="">All statuses</option>
+      <option value="open">Open</option>
+      <option value="partial">Partial</option>
+      <option value="closed">Closed</option>
+    </select>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table table-sm w-full">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th class="cursor-pointer select-none" (click)="toggleOrdering('asset')">
+              Asset
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'asset') { ↑ }
+                @if (ordering() === '-asset') { ↓ }
+              </span>
+            </th>
+            <th>Direction</th>
+            <th>Status</th>
+            <th>Account</th>
+            <th class="cursor-pointer select-none" (click)="toggleOrdering('opened_at')">
+              Opened
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'opened_at') { ↑ }
+                @if (ordering() === '-opened_at') { ↓ }
+              </span>
+            </th>
+            <th>Closed</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="8" class="py-10 text-center">
+                <span class="loading loading-spinner loading-md"></span>
+              </td>
+            </tr>
+          }
+          @if (!loading() && trades().length === 0) {
+            <tr>
+              <td colspan="8" class="py-10 text-center opacity-60">No trades found.</td>
+            </tr>
+          }
+          @for (item of trades(); track item.id) {
+            <tr class="hover cursor-pointer" (click)="onView(item.id)">
+              <td class="text-xs opacity-60">#{{ item.id }}</td>
+              <td class="font-medium">{{ item.asset?.symbol ?? '—' }}</td>
+              <td>
+                @if (item.direction) {
+                  <span class="badge badge-sm" [class]="directionClass(item.direction)">
+                    {{ item.direction_display }}
+                  </span>
+                } @else {
+                  <span class="opacity-40">—</span>
+                }
+              </td>
+              <td>
+                <span class="badge badge-sm" [class]="statusClass(item.status)">
+                  {{ item.status_display }}
+                </span>
+              </td>
+              <td class="text-sm">{{ item.trade_account?.name ?? '—' }}</td>
+              <td class="text-sm opacity-70">{{ item.opened_at | date:'short' }}</td>
+              <td class="text-sm opacity-70">{{ item.closed_at ? (item.closed_at | date:'short') : '—' }}</td>
+              <td class="text-right" (click)="$event.stopPropagation()">
+                <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(item.id)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="block md:hidden space-y-4">
+    @if (!loading() && trades().length === 0) {
+      <div class="text-center opacity-60 py-10">No trades found.</div>
+    }
+    @for (item of trades(); track item.id) {
+      <div class="card bg-base-100 shadow cursor-pointer" (click)="onView(item.id)">
+        <div class="card-body p-4 space-y-2">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold">{{ item.asset?.symbol ?? '—' }}</span>
+              @if (item.direction) {
+                <span class="badge badge-sm" [class]="directionClass(item.direction)">{{ item.direction_display }}</span>
+              }
+            </div>
+            <span class="badge badge-sm" [class]="statusClass(item.status)">{{ item.status_display }}</span>
+          </div>
+          <div class="text-sm opacity-70">{{ item.trade_account?.name ?? '—' }} · {{ item.opened_at | date:'shortDate' }}</div>
+          <div class="flex justify-end" (click)="$event.stopPropagation()">
+            <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(item.id)">Delete</button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Pagination -->
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+      <button class="btn btn-sm" [disabled]="page() === 1" (click)="changePage(page() - 1)">Prev</button>
+      <span class="text-sm opacity-70">Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}</span>
+      <button class="btn btn-sm" [disabled]="page() >= Math.ceil(total() / pageSize())" (click)="changePage(page() + 1)">Next</button>
+    </div>
+  }
+
+</div>

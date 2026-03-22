@@ -1,0 +1,171 @@
+<div class="p-6 max-w-5xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Telegram Accounts</h1>
+      <p class="text-sm opacity-70">Manage Telegram listener accounts and their authentication.</p>
+    </div>
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">
+      <ng-icon name="heroPlus" size="16" />
+      New Account
+    </button>
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  }
+
+  <!-- Empty state -->
+  @if (!loading() && accounts().length === 0) {
+    <div class="card bg-base-100 shadow">
+      <div class="card-body items-center text-center py-16">
+        <ng-icon name="heroDevicePhoneMobile" size="48" class="opacity-20 mb-4" />
+        <h3 class="text-lg font-semibold">No Telegram accounts yet</h3>
+        <p class="text-sm opacity-60 mb-4">Add a Telegram account to start receiving signals automatically.</p>
+        <button class="btn btn-primary btn-sm" (click)="onCreate()">Add First Account</button>
+      </div>
+    </div>
+  }
+
+  <!-- Accounts list -->
+  @if (!loading() && accounts().length > 0) {
+    <div class="space-y-4">
+      @for (account of accounts(); track account.id) {
+        <div class="card bg-base-100 shadow">
+          <div class="card-body p-5">
+            <div class="flex flex-col md:flex-row md:items-center gap-4">
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <h3 class="font-semibold text-base truncate">{{ account.name }}</h3>
+
+                  <!-- Auth badge -->
+                  @if (account.is_authenticated) {
+                    <span class="badge badge-success badge-sm gap-1">
+                      <ng-icon name="heroCheckCircle" size="12" />
+                      Authenticated
+                    </span>
+                  } @else if (account.awaiting_2fa) {
+                    <span class="badge badge-warning badge-sm gap-1">
+                      <ng-icon name="heroLockClosed" size="12" />
+                      2FA Pending
+                    </span>
+                  } @else if (account.phone_code_hash) {
+                    <span class="badge badge-warning badge-sm gap-1">
+                      <ng-icon name="heroKey" size="12" />
+                      Code Pending
+                    </span>
+                  } @else {
+                    <span class="badge badge-error badge-sm gap-1">
+                      <ng-icon name="heroXCircle" size="12" />
+                      Not Authenticated
+                    </span>
+                  }
+
+                  <!-- Running badge -->
+                  @if (account.is_running) {
+                    <span class="badge badge-info badge-sm gap-1">
+                      <span class="inline-block w-2 h-2 rounded-full bg-info-content animate-pulse"></span>
+                      Running · PID {{ account.pid }}
+                    </span>
+                  } @else {
+                    <span class="badge badge-ghost badge-sm">Stopped</span>
+                  }
+                </div>
+
+                <p class="text-sm opacity-60 mt-1">
+                  {{ account.phone_number }}
+                  @if (account.session_name) {
+                    · Session: {{ account.session_name }}
+                  }
+                </p>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex items-center gap-2 flex-wrap shrink-0">
+
+                <!-- Authenticate button — shown when not authenticated or auth in progress -->
+                @if (!account.is_authenticated) {
+                  <button
+                    class="btn btn-sm btn-warning"
+                    (click)="onAuthenticate(account.id)"
+                    [disabled]="isActing(account.id)"
+                  >
+                    <ng-icon name="heroKey" size="14" />
+                    Authenticate
+                  </button>
+                }
+
+                <!-- Connect button -->
+                @if (account.is_authenticated && !account.is_running) {
+                  <button
+                    class="btn btn-sm btn-success"
+                    (click)="onConnect(account)"
+                    [disabled]="isActing(account.id)"
+                  >
+                    @if (getAction(account.id) === 'connecting') {
+                      <span class="loading loading-spinner loading-xs"></span>
+                    } @else {
+                      <ng-icon name="heroPlay" size="14" />
+                    }
+                    Connect
+                  </button>
+                }
+
+                <!-- Disconnect button -->
+                @if (account.is_running) {
+                  <button
+                    class="btn btn-sm btn-error btn-outline"
+                    (click)="onDisconnect(account)"
+                    [disabled]="isActing(account.id)"
+                  >
+                    @if (getAction(account.id) === 'disconnecting') {
+                      <span class="loading loading-spinner loading-xs"></span>
+                    } @else {
+                      <ng-icon name="heroStop" size="14" />
+                    }
+                    Disconnect
+                  </button>
+                }
+
+                <!-- Edit -->
+                <button
+                  class="btn btn-sm btn-ghost"
+                  (click)="onEdit(account.id)"
+                  [disabled]="isActing(account.id)"
+                >
+                  <ng-icon name="heroPencilSquare" size="14" />
+                </button>
+
+                <!-- Delete -->
+                <button
+                  class="btn btn-sm btn-ghost text-error"
+                  (click)="onDelete(account)"
+                  [disabled]="isActing(account.id)"
+                >
+                  <ng-icon name="heroTrash" size="14" />
+                </button>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Info box -->
+  <div class="alert alert-info">
+    <ng-icon name="heroExclamationCircle" size="18" />
+    <div class="text-sm">
+      <strong>How it works:</strong> Add a Telegram account, authenticate it once, then connect the listener.
+      The listener will automatically capture messages from all monitored channels and store them as raw signals.
+    </div>
+  </div>
+
+</div>

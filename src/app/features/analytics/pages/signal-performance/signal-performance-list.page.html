@@ -1,0 +1,136 @@
+<div class="p-6 max-w-7xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-semibold">Signal Performance</h1>
+    <p class="text-sm opacity-70">Performance breakdown by signal source and provider</p>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table table-sm w-full">
+        <thead>
+          <tr>
+            <th class="cursor-pointer select-none" (click)="toggleOrdering('period_start')">
+              Period
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'period_start') { ↑ }
+                @if (ordering() === '-period_start') { ↓ }
+              </span>
+            </th>
+            <th>Source</th>
+            <th>Provider</th>
+            <th class="text-center">Signals</th>
+            <th class="text-center">Executed</th>
+            <th class="text-center cursor-pointer select-none" (click)="toggleOrdering('win_rate')">
+              Win Rate
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'win_rate') { ↑ }
+                @if (ordering() === '-win_rate') { ↓ }
+              </span>
+            </th>
+            <th class="text-right cursor-pointer select-none" (click)="toggleOrdering('avg_pips')">
+              Avg Pips
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'avg_pips') { ↑ }
+                @if (ordering() === '-avg_pips') { ↓ }
+              </span>
+            </th>
+            <th class="text-right cursor-pointer select-none" (click)="toggleOrdering('avg_profit_loss')">
+              Avg P/L
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'avg_profit_loss') { ↑ }
+                @if (ordering() === '-avg_profit_loss') { ↓ }
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="8" class="py-10 text-center">
+                <span class="loading loading-spinner loading-md"></span>
+              </td>
+            </tr>
+          }
+          @if (!loading() && performances().length === 0) {
+            <tr>
+              <td colspan="8" class="py-10 text-center opacity-60">No signal performance data found.</td>
+            </tr>
+          }
+          @for (item of performances(); track item.id) {
+            <tr>
+              <td class="text-sm">
+                <div>{{ item.period_start | date:'mediumDate' }}</div>
+                <div class="text-xs opacity-50">→ {{ item.period_end | date:'mediumDate' }}</div>
+              </td>
+              <td class="text-sm">{{ item.signal_source?.name ?? '—' }}</td>
+              <td class="text-sm">{{ item.signal_provider?.name ?? '—' }}</td>
+              <td class="text-center font-medium">{{ item.total_signals }}</td>
+              <td class="text-center">
+                <span class="font-medium">{{ item.executed_signals }}</span>
+                <span class="text-xs opacity-50 ml-1">({{ item.winning_signals }}W/{{ item.losing_signals }}L)</span>
+              </td>
+              <td class="text-center">
+                <span [class]="winRateClass(item.win_rate)">{{ item.win_rate }}%</span>
+              </td>
+              <td class="text-right">
+                <span [class]="plClass(item.avg_pips)">{{ item.avg_pips }}</span>
+              </td>
+              <td class="text-right">
+                <span [class]="plClass(item.avg_profit_loss)">{{ item.avg_profit_loss }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="block md:hidden space-y-4">
+    @if (!loading() && performances().length === 0) {
+      <div class="text-center opacity-60 py-10">No signal performance data found.</div>
+    }
+    @for (item of performances(); track item.id) {
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-4 space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="font-semibold text-sm">{{ item.signal_source?.name ?? 'Unknown source' }}</div>
+              <div class="text-xs opacity-60">
+                {{ item.period_start | date:'mediumDate' }} → {{ item.period_end | date:'mediumDate' }}
+              </div>
+            </div>
+            <span [class]="winRateClass(item.win_rate)" class="text-lg">{{ item.win_rate }}%</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-sm">
+            <div>
+              <div class="opacity-60 text-xs">Total</div>
+              <div class="font-medium">{{ item.total_signals }}</div>
+            </div>
+            <div>
+              <div class="opacity-60 text-xs">Avg Pips</div>
+              <div [class]="plClass(item.avg_pips)" class="font-medium">{{ item.avg_pips }}</div>
+            </div>
+            <div>
+              <div class="opacity-60 text-xs">Avg P/L</div>
+              <div [class]="plClass(item.avg_profit_loss)" class="font-medium">{{ item.avg_profit_loss }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Pagination -->
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+      <button class="btn btn-sm" [disabled]="page() === 1" (click)="changePage(page() - 1)">Prev</button>
+      <span class="text-sm opacity-70">Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}</span>
+      <button class="btn btn-sm" [disabled]="page() >= Math.ceil(total() / pageSize())" (click)="changePage(page() + 1)">Next</button>
+    </div>
+  }
+
+</div>

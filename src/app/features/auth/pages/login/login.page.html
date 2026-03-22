@@ -1,0 +1,76 @@
+<div class="min-h-screen flex items-center justify-center bg-base-200 px-4">
+  <div class="card w-full max-w-sm bg-base-100 shadow-xl">
+    <div class="card-body gap-6">
+
+      <!-- Header -->
+      <div class="text-center">
+        <h1 class="text-2xl font-bold">Trading Analytics</h1>
+        <p class="text-sm text-base-content/60 mt-1">Sign in to your account</p>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+
+        <label class="form-control">
+          <span class="label-text text-sm mb-1 block">Email</span>
+          <input
+            type="email"
+            class="input input-bordered input-sm w-full"
+            formControlName="email"
+            placeholder="trader@example.com"
+            autocomplete="email"
+          />
+          @if (form.get('email')?.touched && form.get('email')?.hasError('required')) {
+            <span class="text-error text-xs mt-1">Email is required.</span>
+          }
+          @if (form.get('email')?.touched && form.get('email')?.hasError('email')) {
+            <span class="text-error text-xs mt-1">Enter a valid email.</span>
+          }
+        </label>
+
+        <label class="form-control">
+          <span class="label-text text-sm mb-1 block">Password</span>
+          <div class="relative">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              class="input input-bordered input-sm w-full pr-10"
+              formControlName="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-xs btn-ghost"
+              (click)="showPassword = !showPassword"
+            >
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (form.get('password')?.touched && form.get('password')?.hasError('required')) {
+            <span class="text-error text-xs mt-1">Password is required.</span>
+          }
+        </label>
+
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm w-full"
+          [disabled]="loading"
+        >
+          @if (loading) {
+            <span class="loading loading-spinner loading-xs"></span>
+            Signing in…
+          } @else {
+            Sign In
+          }
+        </button>
+      </form>
+
+      <!-- Footer -->
+      <p class="text-center text-sm text-base-content/60">
+        Don't have an account?
+        <a routerLink="/auth/register" class="link link-primary">Register</a>
+      </p>
+
+    </div>
+  </div>
+</div>

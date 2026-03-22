@@ -102,11 +102,13 @@ export class SignalsSourceFormPage implements OnInit {
 
     request$.subscribe({
       next: () => {
+        this.submitting = false;
         this.toast.success(this.sourceId ? 'Signal source updated' : 'Signal source created');
         this.router.navigate(['/signals/sources']);
       },
-      complete: () => {
+      error: () => {
         this.submitting = false;
+        this.toast.error('Failed to save signal source');
       },
     });
   }

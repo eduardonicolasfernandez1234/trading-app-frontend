@@ -54,7 +54,7 @@ export class AssetFormPage implements OnInit {
   }
 
   private loadAssetTypes(): void {
-    this.assetTypeService.list({limit: 1000}).subscribe({
+    this.assetTypeService.list({page_size: 1000}).subscribe({
       next: res => this.assetTypes.set(res.results),
     });
   }

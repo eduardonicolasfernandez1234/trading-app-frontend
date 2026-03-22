@@ -1,30 +1,196 @@
-<div class="space-y-4">
-  <h1 class="text-2xl font-bold">Dashboard</h1>
-  <p class="text-base-content/70">
-    Welcome to Trading Analytics
-  </p>
+<div class="p-6 max-w-7xl mx-auto space-y-8">
 
-  <!-- Placeholder cards -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <div class="card bg-base-100 shadow">
-      <div class="card-body">
-        <h2 class="card-title">Signals</h2>
-        <p>Track your trading signals</p>
-      </div>
-    </div>
-
-    <div class="card bg-base-100 shadow">
-      <div class="card-body">
-        <h2 class="card-title">Trades</h2>
-        <p>Review executed trades</p>
-      </div>
-    </div>
-
-    <div class="card bg-base-100 shadow">
-      <div class="card-body">
-        <h2 class="card-title">Analytics</h2>
-        <p>Performance and statistics</p>
-      </div>
-    </div>
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-semibold">Dashboard</h1>
+    <p class="text-sm opacity-60">Overview of your trading activity</p>
   </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  }
+
+  @if (!loading()) {
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+      <a routerLink="/trades" [queryParams]="{status: 'open'}" class="stat bg-base-100 rounded-box shadow hover:shadow-md transition-shadow cursor-pointer p-4">
+        <div class="stat-title text-xs">Open Trades</div>
+        <div class="stat-value text-3xl text-success">{{ openTrades() }}</div>
+        <div class="stat-desc">Active positions</div>
+      </a>
+
+      <a routerLink="/trades" [queryParams]="{status: 'closed'}" class="stat bg-base-100 rounded-box shadow hover:shadow-md transition-shadow cursor-pointer p-4">
+        <div class="stat-title text-xs">Closed Trades</div>
+        <div class="stat-value text-3xl">{{ closedTrades() }}</div>
+        <div class="stat-desc">Completed positions</div>
+      </a>
+
+      <a routerLink="/signals/trading" class="stat bg-base-100 rounded-box shadow hover:shadow-md transition-shadow cursor-pointer p-4">
+        <div class="stat-title text-xs">Total Signals</div>
+        <div class="stat-value text-3xl text-info">{{ totalSignals() }}</div>
+        <div class="stat-desc">Received signals</div>
+      </a>
+
+      <a routerLink="/trades/accounts" class="stat bg-base-100 rounded-box shadow hover:shadow-md transition-shadow cursor-pointer p-4">
+        <div class="stat-title text-xs">Trade Accounts</div>
+        <div class="stat-value text-3xl">{{ totalAccounts() }}</div>
+        <div class="stat-desc">Broker accounts</div>
+      </a>
+
+    </div>
+
+    <!-- Analytics snapshot + Recent trades -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Latest analytics snapshot -->
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="card-title text-base">Latest Performance</h2>
+            <a routerLink="/analytics" class="btn btn-ghost btn-xs">View all →</a>
+          </div>
+
+          @if (latestSnapshot()) {
+            @let s = latestSnapshot()!;
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <div class="text-xs opacity-60">Win Rate</div>
+                <div class="text-2xl font-bold" [class]="winRateClass(s.win_rate)">{{ s.win_rate }}%</div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-xs opacity-60">Total P/L</div>
+                <div class="text-2xl font-bold" [class]="plClass(s.total_profit_loss)">{{ s.total_profit_loss }}</div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-xs opacity-60">Total Pips</div>
+                <div class="text-lg font-semibold" [class]="plClass(s.total_pips)">{{ s.total_pips }}</div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-xs opacity-60">Profit Factor</div>
+                <div class="text-lg font-semibold" [class]="plClass(s.profit_factor ?? '0')">{{ s.profit_factor ?? '—' }}</div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-xs opacity-60">Trades</div>
+                <div class="text-lg font-semibold">{{ s.total_trades }} <span class="text-sm opacity-60">({{ s.winning_trades }}W / {{ s.losing_trades }}L)</span></div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-xs opacity-60">Max Drawdown</div>
+                <div class="text-lg font-semibold text-error">{{ s.max_drawdown }}</div>
+              </div>
+            </div>
+            <div class="text-xs opacity-40 mt-3">
+              Period: {{ s.period_start | date:'mediumDate' }} → {{ s.period_end | date:'mediumDate' }}
+              @if (s.trade_account) { · {{ s.trade_account.name }} }
+            </div>
+          } @else {
+            <div class="text-center opacity-50 py-8 text-sm">
+              No analytics snapshots yet.<br/>
+              <a routerLink="/analytics" class="link link-primary text-xs mt-2 inline-block">Go to Analytics</a>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Recent trades -->
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="card-title text-base">Recent Trades</h2>
+            <a routerLink="/trades" class="btn btn-ghost btn-xs">View all →</a>
+          </div>
+
+          @if (recentTrades().length === 0) {
+            <div class="text-center opacity-50 py-8 text-sm">
+              No trades yet.<br/>
+              <a routerLink="/trades/new" class="link link-primary text-xs mt-2 inline-block">Create your first trade</a>
+            </div>
+          }
+
+          <div class="space-y-2">
+            @for (trade of recentTrades(); track trade.id) {
+              <a [routerLink]="['/trades', trade.id]" class="flex items-center justify-between p-2 rounded-lg hover:bg-base-200 transition-colors cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div>
+                    <div class="font-medium text-sm">{{ trade.asset?.symbol ?? '—' }}</div>
+                    <div class="text-xs opacity-50">{{ trade.trade_account?.name ?? '—' }} · {{ trade.opened_at | date:'shortDate' }}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  @if (trade.direction) {
+                    <span class="badge badge-xs" [class]="directionClass(trade.direction)">{{ trade.direction_display }}</span>
+                  }
+                  <span class="badge badge-xs" [class]="tradeStatusClass(trade.status)">{{ trade.status_display }}</span>
+                </div>
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent signals -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="card-title text-base">Recent Signals</h2>
+          <a routerLink="/signals/trading" class="btn btn-ghost btn-xs">View all →</a>
+        </div>
+
+        @if (recentSignals().length === 0) {
+          <div class="text-center opacity-50 py-6 text-sm">No signals yet.</div>
+        }
+
+        <div class="overflow-x-auto">
+          <table class="table table-xs w-full">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Direction</th>
+                <th>Source</th>
+                <th>Entry</th>
+                <th>Status</th>
+                <th>Received</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sig of recentSignals(); track sig.id) {
+                <tr class="hover">
+                  <td class="font-medium">{{ sig.asset }}</td>
+                  <td>
+                    <span class="badge badge-xs" [class]="signalDirectionClass(sig.direction)">{{ sig.direction_display }}</span>
+                  </td>
+                  <td class="text-xs opacity-70">{{ sig.signal_source?.name ?? '—' }}</td>
+                  <td class="text-xs">{{ sig.entry_price }}</td>
+                  <td>
+                    <span class="badge badge-xs badge-ghost">{{ sig.status_display }}</span>
+                  </td>
+                  <td class="text-xs opacity-60">{{ sig.created_at | date:'short' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick links -->
+    <div>
+      <h2 class="text-sm font-semibold opacity-60 uppercase tracking-wide mb-3">Quick Access</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+        <a routerLink="/trades/new" class="btn btn-outline btn-sm">+ New Trade</a>
+        <a routerLink="/signals/trading/new" class="btn btn-outline btn-sm">+ New Signal</a>
+        <a routerLink="/trades/accounts" class="btn btn-outline btn-sm">Accounts</a>
+        <a routerLink="/assets/assets" class="btn btn-outline btn-sm">Assets</a>
+        <a routerLink="/telegram" class="btn btn-outline btn-sm">Telegram</a>
+        <a routerLink="/analytics" class="btn btn-outline btn-sm">Analytics</a>
+      </div>
+    </div>
+
+  }
+
 </div>

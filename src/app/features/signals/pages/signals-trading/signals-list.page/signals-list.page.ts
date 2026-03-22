@@ -87,7 +87,7 @@ export class SignalsListPage implements OnInit {
   }
 
   onEdit(signal: TradingSignal): void {
-    this.router.navigate(['/signals', signal.id, 'edit']);
+    this.router.navigate(['/signals/trading', signal.id]);
   }
 
   // ================= Delete

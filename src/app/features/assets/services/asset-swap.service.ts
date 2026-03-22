@@ -35,9 +35,4 @@ export class AssetSwapService {
     return this.api.delete(`${this.baseUrl}${id}/`);
   }
 
-  quickSearch(params?: any) {
-    return this.api.get<AssetSwap[]>(`${this.baseUrl}quick-search/`, {
-      params,
-    });
-  }
 }

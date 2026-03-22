@@ -58,7 +58,7 @@ export class AssetSwapListPage implements OnInit {
   }
 
   loadAssets(): void {
-    this.assetService.list({limit: 1000}).subscribe({
+    this.assetService.list({page_size: 1000}).subscribe({
       next: res => this.assets.set(res.results),
     });
   }
@@ -67,8 +67,8 @@ export class AssetSwapListPage implements OnInit {
     this.loading.set(true);
 
     const params: any = {
-      limit: this.pageSize(),
-      offset: (this.page() - 1) * this.pageSize(),
+      page: this.page(),
+      page_size: this.pageSize(),
     };
 
     if (this.search()) params.search = this.search();

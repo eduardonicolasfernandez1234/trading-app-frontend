@@ -62,7 +62,7 @@ export class AssetSwapFormPage implements OnInit {
   }
 
   private loadAssets(): void {
-    this.assetService.list({limit: 1000}).subscribe({
+    this.assetService.list({page_size: 1000}).subscribe({
       next: res => this.assets.set(res.results),
     });
   }

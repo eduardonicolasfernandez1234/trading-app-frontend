@@ -1,0 +1,202 @@
+<div class="p-6 max-w-lg mx-auto space-y-6">
+
+  <!-- Header -->
+  <div>
+    <button class="btn btn-ghost btn-sm mb-2 -ml-2" (click)="onBackToList()">
+      <ng-icon name="heroArrowLeft" size="16" />
+      Back to accounts
+    </button>
+    <h1 class="text-2xl font-semibold">Authenticate Telegram Account</h1>
+    @if (accountName()) {
+      <p class="text-sm opacity-70">{{ accountName() }}</p>
+    }
+  </div>
+
+  <!-- Stepper -->
+  @if (step() !== 'loading') {
+    <ul class="steps w-full text-xs">
+      <li class="step" [class.step-primary]="stepNumber() >= 1">Request Code</li>
+      <li class="step" [class.step-primary]="stepNumber() >= 2">Verify Code</li>
+      <li class="step" [class.step-primary]="stepNumber() >= 3">2FA</li>
+      <li class="step" [class.step-primary]="stepNumber() >= 4">Done</li>
+    </ul>
+  }
+
+  <!-- Loading initial status -->
+  @if (step() === 'loading') {
+    <div class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  }
+
+  <!-- ========== STEP 1: Request code ========== -->
+  @if (step() === 'request_code' || step() === 'requesting') {
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <div class="flex items-start gap-3">
+          <ng-icon name="heroDevicePhoneMobile" size="24" class="text-primary shrink-0 mt-0.5" />
+          <div>
+            <h3 class="font-semibold">Send Verification Code</h3>
+            <p class="text-sm opacity-70 mt-1">
+              Telegram will send a 5-digit code to your phone via the Telegram app (not SMS).
+              Make sure your phone is connected and Telegram is open.
+            </p>
+          </div>
+        </div>
+
+        @if (floodWaitSeconds()) {
+          <div class="alert alert-warning text-sm">
+            <ng-icon name="heroExclamationTriangle" size="16" />
+            Telegram blocked the request (flood wait). Please wait {{ floodWaitSeconds() }} seconds before trying again.
+          </div>
+        }
+
+        <button
+          class="btn btn-primary w-full"
+          (click)="onRequestCode()"
+          [disabled]="step() === 'requesting'"
+        >
+          @if (step() === 'requesting') {
+            <span class="loading loading-spinner loading-sm"></span>
+            Sending code...
+          } @else {
+            <ng-icon name="heroDevicePhoneMobile" size="16" />
+            Send Code to Telegram
+          }
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ========== STEP 2: Verify code ========== -->
+  @if (step() === 'verify_code' || step() === 'verifying_code') {
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <div class="flex items-start gap-3">
+          <ng-icon name="heroKey" size="24" class="text-warning shrink-0 mt-0.5" />
+          <div>
+            <h3 class="font-semibold">Enter Verification Code</h3>
+            <p class="text-sm opacity-70 mt-1">
+              Open your Telegram app — you should have received a message from <strong>Telegram</strong>
+              with a 5-digit code. Enter it below.
+            </p>
+          </div>
+        </div>
+
+        <form [formGroup]="codeForm" (ngSubmit)="onVerifyCode()" class="space-y-4">
+          <label class="form-control w-full">
+            <span class="label-text text-sm mb-2 block">Verification Code</span>
+            <input
+              type="text"
+              inputmode="numeric"
+              class="input input-bordered w-full text-center text-2xl tracking-widest font-mono"
+              placeholder="12345"
+              maxlength="6"
+              formControlName="code"
+              autofocus
+            />
+            @if (codeForm.get('code')?.invalid && codeForm.get('code')?.touched) {
+              <p class="text-error text-xs mt-1">Enter the 5-digit code from Telegram.</p>
+            }
+          </label>
+
+          <button
+            type="submit"
+            class="btn btn-primary w-full"
+            [disabled]="step() === 'verifying_code'"
+          >
+            @if (step() === 'verifying_code') {
+              <span class="loading loading-spinner loading-sm"></span>
+              Verifying...
+            } @else {
+              <ng-icon name="heroCheck" size="16" />
+              Verify Code
+            }
+          </button>
+        </form>
+
+        <button
+          class="btn btn-ghost btn-sm w-full"
+          (click)="step.set('request_code'); codeForm.reset()"
+          [disabled]="step() === 'verifying_code'"
+        >
+          Didn't receive the code? Request again
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ========== STEP 3: 2FA ========== -->
+  @if (step() === 'verify_2fa' || step() === 'verifying_2fa') {
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <div class="flex items-start gap-3">
+          <ng-icon name="heroLockClosed" size="24" class="text-warning shrink-0 mt-0.5" />
+          <div>
+            <h3 class="font-semibold">Two-Factor Authentication</h3>
+            <p class="text-sm opacity-70 mt-1">
+              Your Telegram account has 2FA enabled. Enter your Telegram cloud password to continue.
+              This is <strong>not</strong> your phone's PIN — it's the password you set in Telegram's Privacy settings.
+            </p>
+          </div>
+        </div>
+
+        <form [formGroup]="twoFaForm" (ngSubmit)="onVerify2fa()" class="space-y-4">
+          <label class="form-control w-full">
+            <span class="label-text text-sm mb-2 block">Telegram Cloud Password</span>
+            <input
+              type="password"
+              class="input input-bordered w-full"
+              placeholder="Your 2FA password"
+              formControlName="password"
+              autofocus
+            />
+            @if (twoFaForm.get('password')?.invalid && twoFaForm.get('password')?.touched) {
+              <p class="text-error text-xs mt-1">Password is required.</p>
+            }
+          </label>
+
+          <button
+            type="submit"
+            class="btn btn-primary w-full"
+            [disabled]="step() === 'verifying_2fa'"
+          >
+            @if (step() === 'verifying_2fa') {
+              <span class="loading loading-spinner loading-sm"></span>
+              Verifying...
+            } @else {
+              <ng-icon name="heroLockClosed" size="16" />
+              Confirm 2FA Password
+            }
+          </button>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ========== STEP 4: Authenticated ========== -->
+  @if (step() === 'authenticated') {
+    <div class="card bg-base-100 shadow">
+      <div class="card-body items-center text-center space-y-4">
+        <ng-icon name="heroCheckCircle" size="48" class="text-success" />
+        <div>
+          <h3 class="font-semibold text-lg">Account Authenticated!</h3>
+          <p class="text-sm opacity-70 mt-1">
+            Your Telegram account is ready. Start the listener to begin receiving signals from your monitored channels.
+          </p>
+        </div>
+
+        <div class="flex gap-3 mt-2">
+          <button class="btn btn-success" (click)="onConnect()">
+            <ng-icon name="heroPlay" size="16" />
+            Connect Listener Now
+          </button>
+          <button class="btn btn-ghost" (click)="onBackToList()">
+            Do it later
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

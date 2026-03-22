@@ -1,0 +1,354 @@
+<div class="p-6 max-w-5xl mx-auto space-y-6">
+
+  @if (loading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  }
+
+  @if (!loading() && trade()) {
+    <!-- Header -->
+    <div class="flex items-start justify-between">
+      <div class="space-y-1">
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl font-semibold">
+            Trade #{{ trade()!.id }} — {{ trade()!.asset?.symbol ?? '—' }}
+          </h1>
+          <span class="badge badge-sm"
+            [class.badge-success]="trade()!.status === 'open'"
+            [class.badge-warning]="trade()!.status === 'partial'"
+            [class.badge-neutral]="trade()!.status === 'closed'"
+          >
+            {{ trade()!.status_display }}
+          </span>
+          @if (trade()!.direction) {
+            <span class="badge badge-sm"
+              [class.badge-info]="trade()!.direction === 'buy'"
+              [class.badge-error]="trade()!.direction === 'sell'"
+            >
+              {{ trade()!.direction_display }}
+            </span>
+          }
+        </div>
+        <p class="text-sm opacity-60">
+          {{ trade()!.trade_account?.name ?? '—' }} ·
+          Opened {{ trade()!.opened_at | date:'medium' }}
+          @if (trade()!.closed_at) {
+            · Closed {{ trade()!.closed_at | date:'medium' }}
+          }
+        </p>
+        @if (trade()!.notes) {
+          <p class="text-sm opacity-70 italic mt-1">{{ trade()!.notes }}</p>
+        }
+      </div>
+
+      <div class="flex gap-2">
+        <a [routerLink]="['/trades/new']" [queryParams]="{edit: trade()!.id}" class="btn btn-outline btn-sm">Edit</a>
+        <button class="btn btn-outline btn-error btn-sm" (click)="onDelete()">Delete</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs tabs-bordered">
+      <button
+        class="tab"
+        [class.tab-active]="activePanel() === 'entries'"
+        (click)="setPanel('entries')"
+      >
+        Entries ({{ entries.length }})
+      </button>
+      <button
+        class="tab"
+        [class.tab-active]="activePanel() === 'closes'"
+        (click)="setPanel('closes')"
+      >
+        Closes ({{ closes.length }})
+      </button>
+      <button
+        class="tab"
+        [class.tab-active]="activePanel() === 'costs'"
+        (click)="setPanel('costs')"
+      >
+        Costs ({{ costs.length }})
+      </button>
+    </div>
+
+    <!-- ── ENTRIES PANEL ── -->
+    @if (activePanel() === 'entries') {
+      <div class="space-y-4">
+        <div class="flex justify-end">
+          <button class="btn btn-primary btn-sm" (click)="startNewEntry()" [disabled]="editingEntryId() !== null">
+            + Add Entry
+          </button>
+        </div>
+
+        <!-- New / edit entry form -->
+        @if (editingEntryId() !== null) {
+          <div class="card bg-base-100 shadow border border-primary/30">
+            <div class="card-body p-4">
+              <h3 class="font-semibold text-sm mb-3">{{ editingEntryId() === 0 ? 'New Entry' : 'Edit Entry' }}</h3>
+              <form [formGroup]="entryForm" (ngSubmit)="saveEntry()" class="grid grid-cols-2 gap-4">
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Entry Price *</span>
+                  <input type="number" step="0.00001" class="input input-bordered input-sm w-full" formControlName="entry_price" />
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Lot Size *</span>
+                  <input type="number" step="0.01" class="input input-bordered input-sm w-full" formControlName="lot_size" />
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Opened At *</span>
+                  <input type="datetime-local" class="input input-bordered input-sm w-full" formControlName="opened_at" />
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Entry Source *</span>
+                  <select class="select select-bordered select-sm w-full" formControlName="entry_source">
+                    <option value="manual">Manual</option>
+                    <option value="signal">Signal</option>
+                    <option value="bot">Bot</option>
+                  </select>
+                </label>
+                <label class="form-control col-span-2">
+                  <span class="label-text text-xs mb-1 block">External ID</span>
+                  <input type="text" class="input input-bordered input-sm w-full" formControlName="external_entry_id" />
+                </label>
+                <div class="col-span-2 flex justify-end gap-2">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="cancelEntry()">Cancel</button>
+                  <button class="btn btn-primary btn-sm" [disabled]="entryForm.invalid || savingEntry()">
+                    @if (savingEntry()) { <span class="loading loading-spinner loading-xs"></span> }
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
+
+        <!-- Entry list -->
+        @if (entries.length === 0 && editingEntryId() === null) {
+          <div class="text-center opacity-60 py-8">No entries yet.</div>
+        }
+        @for (entry of entries; track entry.id) {
+          <div class="card bg-base-100 shadow">
+            <div class="card-body p-4">
+              <div class="flex justify-between items-center">
+                <div class="space-y-1">
+                  <div class="font-medium">Price: {{ entry.entry_price }} · Lots: {{ entry.lot_size }}</div>
+                  <div class="text-sm opacity-60">
+                    {{ entry.opened_at | date:'medium' }} · {{ entry.entry_source_display }}
+                    @if (entry.external_entry_id) { · ID: {{ entry.external_entry_id }} }
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button class="btn btn-xs btn-outline" (click)="startEditEntry(entry)" [disabled]="editingEntryId() !== null">Edit</button>
+                  <button class="btn btn-xs btn-outline btn-error" (click)="deleteEntry(entry.id)">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- ── CLOSES PANEL ── -->
+    @if (activePanel() === 'closes') {
+      <div class="space-y-4">
+        <div class="flex justify-end">
+          <button class="btn btn-primary btn-sm" (click)="startNewClose()" [disabled]="editingCloseId() !== null">
+            + Add Close
+          </button>
+        </div>
+
+        <!-- New / edit close form -->
+        @if (editingCloseId() !== null) {
+          <div class="card bg-base-100 shadow border border-primary/30">
+            <div class="card-body p-4">
+              <h3 class="font-semibold text-sm mb-3">{{ editingCloseId() === 0 ? 'New Close' : 'Edit Close' }}</h3>
+              <form [formGroup]="closeForm" (ngSubmit)="saveClose()" class="grid grid-cols-2 gap-4">
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Close Price *</span>
+                  <input type="number" step="0.00001" class="input input-bordered input-sm w-full" formControlName="close_price" />
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Lot Size *</span>
+                  <input type="number" step="0.01" class="input input-bordered input-sm w-full" formControlName="lot_size" />
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Closed At *</span>
+                  <input type="datetime-local" class="input input-bordered input-sm w-full" formControlName="closed_at" />
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Close Reason *</span>
+                  <select class="select select-bordered select-sm w-full" formControlName="close_reason">
+                    <option value="manual">Manual</option>
+                    <option value="take_profit">Take Profit</option>
+                    <option value="stop_loss">Stop Loss</option>
+                    <option value="trailing_stop">Trailing Stop</option>
+                    <option value="bot">Bot</option>
+                  </select>
+                </label>
+                <label class="form-control col-span-2">
+                  <span class="label-text text-xs mb-1 block">External ID</span>
+                  <input type="text" class="input input-bordered input-sm w-full" formControlName="external_close_id" />
+                </label>
+                <div class="col-span-2 flex justify-end gap-2">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="cancelClose()">Cancel</button>
+                  <button class="btn btn-primary btn-sm" [disabled]="closeForm.invalid || savingClose()">
+                    @if (savingClose()) { <span class="loading loading-spinner loading-xs"></span> }
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
+
+        <!-- Close list -->
+        @if (closes.length === 0 && editingCloseId() === null) {
+          <div class="text-center opacity-60 py-8">No closes yet.</div>
+        }
+        @for (close of closes; track close.id) {
+          <div class="card bg-base-100 shadow">
+            <div class="card-body p-4 space-y-3">
+              <div class="flex justify-between items-start">
+                <div class="space-y-1">
+                  <div class="font-medium">Price: {{ close.close_price }} · Lots: {{ close.lot_size }}</div>
+                  <div class="text-sm opacity-60">
+                    {{ close.closed_at | date:'medium' }} · {{ close.close_reason_display }}
+                    @if (close.external_close_id) { · ID: {{ close.external_close_id }} }
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button class="btn btn-xs btn-outline" (click)="startEditClose(close)" [disabled]="editingCloseId() !== null">Edit</button>
+                  <button class="btn btn-xs btn-outline btn-error" (click)="deleteClose(close.id)">Delete</button>
+                </div>
+              </div>
+
+              <!-- Result sub-section -->
+              <div class="border-t border-base-300 pt-3">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold opacity-60 uppercase tracking-wide">Result</span>
+                  @if (!close.result && editingResultForClose() !== close.id) {
+                    <button class="btn btn-xs btn-ghost" (click)="startEditResult(close)">+ Add Result</button>
+                  }
+                  @if (close.result && editingResultForClose() !== close.id) {
+                    <div class="flex gap-2">
+                      <button class="btn btn-xs btn-ghost" (click)="startEditResult(close)">Edit</button>
+                      <button class="btn btn-xs btn-ghost btn-error" (click)="deleteResult(close.result!.id)">Remove</button>
+                    </div>
+                  }
+                </div>
+
+                @if (editingResultForClose() === close.id) {
+                  <form [formGroup]="resultForm" (ngSubmit)="saveResult(close)" class="grid grid-cols-2 gap-3">
+                    <label class="form-control">
+                      <span class="label-text text-xs mb-1 block">Pips *</span>
+                      <input type="number" step="0.1" class="input input-bordered input-sm w-full" formControlName="pips_result" />
+                    </label>
+                    <label class="form-control">
+                      <span class="label-text text-xs mb-1 block">Profit/Loss *</span>
+                      <input type="number" step="0.01" class="input input-bordered input-sm w-full" formControlName="profit_loss" />
+                    </label>
+                    <div class="col-span-2 flex justify-end gap-2">
+                      <button type="button" class="btn btn-ghost btn-xs" (click)="cancelResult()">Cancel</button>
+                      <button class="btn btn-primary btn-xs" [disabled]="resultForm.invalid || savingResult()">
+                        @if (savingResult()) { <span class="loading loading-spinner loading-xs"></span> }
+                        Save
+                      </button>
+                    </div>
+                  </form>
+                }
+
+                @if (close.result && editingResultForClose() !== close.id) {
+                  <div class="flex gap-6 text-sm">
+                    <span>Pips: <strong>{{ close.result.pips_result }}</strong></span>
+                    <span>P/L: <strong
+                      [class.text-success]="+close.result.profit_loss > 0"
+                      [class.text-error]="+close.result.profit_loss < 0"
+                    >{{ close.result.profit_loss }}</strong></span>
+                  </div>
+                }
+
+                @if (!close.result && editingResultForClose() !== close.id) {
+                  <p class="text-xs opacity-40">No result recorded.</p>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- ── COSTS PANEL ── -->
+    @if (activePanel() === 'costs') {
+      <div class="space-y-4">
+        <div class="flex justify-end">
+          <button class="btn btn-primary btn-sm" (click)="startNewCost()" [disabled]="editingCostId() !== null">
+            + Add Cost
+          </button>
+        </div>
+
+        <!-- New / edit cost form -->
+        @if (editingCostId() !== null) {
+          <div class="card bg-base-100 shadow border border-primary/30">
+            <div class="card-body p-4">
+              <h3 class="font-semibold text-sm mb-3">{{ editingCostId() === 0 ? 'New Cost' : 'Edit Cost' }}</h3>
+              <form [formGroup]="costForm" (ngSubmit)="saveCost()" class="grid grid-cols-2 gap-4">
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Cost Type *</span>
+                  <select class="select select-bordered select-sm w-full" formControlName="cost_type">
+                    <option value="commission">Commission</option>
+                    <option value="swap">Swap</option>
+                    <option value="spread">Spread</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs mb-1 block">Amount *</span>
+                  <input type="number" step="0.01" class="input input-bordered input-sm w-full" formControlName="amount" />
+                </label>
+                <label class="form-control col-span-2">
+                  <span class="label-text text-xs mb-1 block">Incurred At</span>
+                  <input type="datetime-local" class="input input-bordered input-sm w-full" formControlName="incurred_at" />
+                </label>
+                <div class="col-span-2 flex justify-end gap-2">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="cancelCost()">Cancel</button>
+                  <button class="btn btn-primary btn-sm" [disabled]="costForm.invalid || savingCost()">
+                    @if (savingCost()) { <span class="loading loading-spinner loading-xs"></span> }
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        }
+
+        <!-- Cost list -->
+        @if (costs.length === 0 && editingCostId() === null) {
+          <div class="text-center opacity-60 py-8">No costs recorded.</div>
+        }
+        @for (cost of costs; track cost.id) {
+          <div class="card bg-base-100 shadow">
+            <div class="card-body p-4">
+              <div class="flex justify-between items-center">
+                <div class="space-y-1">
+                  <div class="font-medium">{{ cost.cost_type_display }} · <span
+                    [class.text-error]="+cost.amount > 0"
+                  >{{ cost.amount }}</span></div>
+                  @if (cost.incurred_at) {
+                    <div class="text-sm opacity-60">{{ cost.incurred_at | date:'medium' }}</div>
+                  }
+                </div>
+                <div class="flex gap-2">
+                  <button class="btn btn-xs btn-outline" (click)="startEditCost(cost)" [disabled]="editingCostId() !== null">Edit</button>
+                  <button class="btn btn-xs btn-outline btn-error" (click)="deleteCost(cost.id)">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+</div>

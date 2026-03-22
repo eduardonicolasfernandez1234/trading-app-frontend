@@ -1,4 +1,5 @@
 <div class="p-6 max-w-3xl mx-auto space-y-8">
+
   <!-- Header -->
   <div>
     <h1 class="text-2xl font-semibold">
@@ -9,213 +10,278 @@
     </p>
   </div>
 
-  <form
-    [formGroup]="form"
-    (ngSubmit)="onSubmit()"
-    class="space-y-10"
-  >
-    <section class="space-y-6 mb-3">
-      <div class="flex gap-3">
-        <button
-          type="button"
-          class="btn flex-1 btn-sm btn-error transition-all"
-          [class.btn-outline]="form.get('direction')?.value !== 'SELL'"
-          (click)="onSelectDirection('SELL')"
-        >
-          SELL
-        </button>
+  @if (loading) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+  }
 
-        <button
-          type="button"
-          class="btn flex-1 btn-sm btn-success transition-all"
-          [class.btn-outline]="form.get('direction')?.value !== 'BUY'"
-          (click)="onSelectDirection('BUY')"
-        >
-          BUY
-        </button>
-      </div>
-    </section>
+  @if (!loading) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-8">
 
-    <!-- ================= Trade Setup ================= -->
-    <section class="space-y-6 mb-4">
+      <!-- ================= Direction ================= -->
+      <section>
+        <span class="label-text text-sm mb-3 block font-medium">Direction <span class="text-error">*</span></span>
+        <div class="flex gap-3">
+          <button
+            type="button"
+            class="btn flex-1 btn-sm btn-error transition-all"
+            [class.btn-outline]="form.get('direction')?.value !== 'sell'"
+            (click)="onSelectDirection('sell')"
+          >
+            SELL
+          </button>
+          <button
+            type="button"
+            class="btn flex-1 btn-sm btn-success transition-all"
+            [class.btn-outline]="form.get('direction')?.value !== 'buy'"
+            (click)="onSelectDirection('buy')"
+          >
+            BUY
+          </button>
+        </div>
+        @if (form.get('direction')?.invalid && form.get('direction')?.touched) {
+          <p class="text-error text-xs mt-1">Direction is required.</p>
+        }
+      </section>
 
-      <!-- Execution Type -->
-      <label class="form-control w-full">
-        <span class="label-text text-sm mb-2 block">Execution Type</span>
-        <select
-          class="select select-bordered select-sm w-full mb-3"
-          formControlName="execution_type"
-        >
-          <option value="MARKET">Market</option>
-          <option value="LIMIT">Limit</option>
-        </select>
-      </label>
+      <!-- ================= Asset & Execution ================= -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-      <!-- Asset -->
-      <label class="form-control w-full">
-        <span class="label-text text-sm mb-2 block">Asset</span>
-        <input
-          type="text"
-          class="input input-bordered input-sm w-full mb-3"
-          placeholder="Search asset (EURUSD, BTCUSDT...)"
-          formControlName="asset_id"
-        />
-      </label>
-
-      <!-- Entry & Stop -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Asset -->
         <label class="form-control w-full">
-          <span class="label-text text-sm mb-2 block">Entry Price</span>
+          <span class="label-text text-sm mb-2 block">Asset <span class="text-error">*</span></span>
+          <select
+            class="select select-bordered select-sm w-full"
+            formControlName="asset_id"
+          >
+            <option [ngValue]="null" disabled>Select asset...</option>
+            @for (asset of assets; track asset.id) {
+              <option [value]="asset.id">{{ asset.symbol }} — {{ asset.name }}</option>
+            }
+          </select>
+          @if (form.get('asset_id')?.invalid && form.get('asset_id')?.touched) {
+            <p class="text-error text-xs mt-1">Asset is required.</p>
+          }
+        </label>
+
+        <!-- Execution Type -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Execution Type <span class="text-error">*</span></span>
+          <select
+            class="select select-bordered select-sm w-full"
+            formControlName="execution_type"
+          >
+            <option value="market">Market</option>
+            <option value="limit">Limit</option>
+            <option value="stop">Stop</option>
+          </select>
+        </label>
+
+      </section>
+
+      <!-- ================= Prices ================= -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Entry Price <span class="text-error">*</span></span>
           <input
             type="number"
             step="any"
             min="0"
             class="input input-bordered input-sm w-full"
-            placeholder="0"
+            placeholder="0.00000"
             formControlName="entry_price"
           />
+          @if (form.get('entry_price')?.invalid && form.get('entry_price')?.touched) {
+            <p class="text-error text-xs mt-1">Valid entry price required.</p>
+          }
         </label>
 
         <label class="form-control w-full">
-          <span class="label-text text-sm mb-2 block">Stop Loss</span>
+          <span class="label-text text-sm mb-2 block">Stop Loss <span class="text-error">*</span></span>
           <input
             type="number"
             step="any"
             min="0"
             class="input input-bordered input-sm w-full"
-            placeholder="0"
+            placeholder="0.00000"
             formControlName="stop_loss"
           />
+          @if (form.get('stop_loss')?.invalid && form.get('stop_loss')?.touched) {
+            <p class="text-error text-xs mt-1">Valid stop loss required.</p>
+          }
         </label>
-      </div>
-    </section>
 
-    <!-- ================= Take Profits ================= -->
-    <section class="space-y-6 mb-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xs font-semibold uppercase opacity-70">
-          Take Profits
-        </h3>
+      </section>
+
+      <!-- ================= Take Profits ================= -->
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-medium">Take Profits</h3>
+          <button
+            type="button"
+            class="btn btn-xs btn-outline btn-info"
+            (click)="addTakeProfit()"
+            [disabled]="takeProfits.length >= MAX_TAKE_PROFITS"
+          >
+            + Add TP
+          </button>
+        </div>
+
+        <div formArrayName="take_profits" class="space-y-2">
+          @for (tp of takeProfits.controls; track $index; let i = $index) {
+            <div [formGroupName]="i" class="flex gap-3 items-center">
+              <span class="badge badge-outline badge-sm min-w-[48px] justify-center">
+                TP{{ i + 1 }}
+              </span>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                class="input input-bordered input-sm flex-1"
+                placeholder="0.00000"
+                formControlName="price"
+              />
+              <button
+                type="button"
+                class="btn btn-sm btn-outline btn-error"
+                (click)="removeTakeProfit(i)"
+                [disabled]="takeProfits.length === 1"
+              >
+                ✕
+              </button>
+            </div>
+          }
+        </div>
+        <p class="text-xs opacity-60 mt-2">Max {{ MAX_TAKE_PROFITS }} take profits allowed.</p>
+      </section>
+
+      <!-- ================= Signal Origin ================= -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Signal Source -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Signal Source <span class="text-error">*</span></span>
+          <select
+            class="select select-bordered select-sm w-full"
+            formControlName="signal_source_id"
+          >
+            <option [ngValue]="null" disabled>Select source...</option>
+            @for (source of sources; track source.id) {
+              <option [value]="source.id">{{ source.name }}</option>
+            }
+          </select>
+          @if (form.get('signal_source_id')?.invalid && form.get('signal_source_id')?.touched) {
+            <p class="text-error text-xs mt-1">Signal source is required.</p>
+          }
+        </label>
+
+        <!-- Signal Provider -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Provider <span class="opacity-60">(optional)</span></span>
+          <select
+            class="select select-bordered select-sm w-full"
+            formControlName="signal_provider_id"
+            [disabled]="!form.get('signal_source_id')?.value"
+          >
+            <option [ngValue]="null">— No provider —</option>
+            @for (provider of providers; track provider.id) {
+              <option [value]="provider.id">{{ provider.name }}</option>
+            }
+          </select>
+        </label>
+
+      </section>
+
+      <!-- ================= Context & Metadata ================= -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Signal Time -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Signal Time <span class="text-error">*</span></span>
+          <input
+            type="datetime-local"
+            class="input input-bordered input-sm w-full"
+            formControlName="signal_time"
+          />
+          @if (form.get('signal_time')?.invalid && form.get('signal_time')?.touched) {
+            <p class="text-error text-xs mt-1">Signal time is required.</p>
+          }
+        </label>
+
+        <!-- Timeframe -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Timeframe <span class="opacity-60">(e.g. M15, H1)</span></span>
+          <input
+            type="text"
+            class="input input-bordered input-sm w-full"
+            placeholder="H1"
+            formControlName="timeframe"
+          />
+        </label>
+
+        <!-- Confidence Level -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Confidence Level</span>
+          <select class="select select-bordered select-sm w-full" formControlName="confidence_level">
+            <option [ngValue]="null">— Not specified —</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <!-- Session -->
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Session</span>
+          <select class="select select-bordered select-sm w-full" formControlName="session">
+            <option [ngValue]="null">— Not specified —</option>
+            <option value="asia">Asia</option>
+            <option value="london">London</option>
+            <option value="new_york">New York</option>
+          </select>
+        </label>
+
+      </section>
+
+      <!-- ================= Raw Message ================= -->
+      <section>
+        <label class="form-control w-full">
+          <span class="label-text text-sm mb-2 block">Raw Message <span class="opacity-60">(optional)</span></span>
+          <textarea
+            class="textarea textarea-bordered textarea-sm w-full"
+            rows="3"
+            placeholder="Original signal message..."
+            formControlName="raw_message"
+          ></textarea>
+        </label>
+      </section>
+
+      <!-- ================= Actions ================= -->
+      <div class="flex gap-3 pt-2">
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          [disabled]="submitting"
+        >
+          @if (submitting) {
+            <span class="loading loading-spinner loading-xs"></span>
+          }
+          {{ signalId ? 'Update Signal' : 'Create Signal' }}
+        </button>
 
         <button
           type="button"
-          class="btn btn-xs btn-outline btn-info"
-          (click)="addTakeProfit()"
-          [disabled]="takeProfits.length >= MAX_TAKE_PROFITS"
+          class="btn btn-ghost btn-sm"
+          (click)="onCancel()"
+          [disabled]="submitting"
         >
-          + Add TP
+          Cancel
         </button>
       </div>
 
-      <div formArrayName="take_profits" class="space-y-2 mb-2">
-        @for (tp of takeProfits.controls; track $index; let i = $index) {
-          <div
-            [formGroupName]="i"
-            class="flex gap-3 items-center"
-          >
-            <span
-              class="badge badge-outline badge-sm min-w-[48px] justify-center"
-            >
-              TP{{ i + 1 }}
-            </span>
+    </form>
+  }
 
-            <input
-              type="number"
-              step="any"
-              min="0"
-              class="input input-bordered input-sm flex-1"
-              placeholder="0"
-              formControlName="price"
-            />
-
-            <button
-              type="button"
-              class="btn btn-sm btn-outline btn-error"
-              (click)="removeTakeProfit(i)"
-              [disabled]="takeProfits.length === 1"
-            >
-              ✕
-            </button>
-          </div>
-        }
-      </div>
-
-      <p class="text-xs opacity-60">
-        Max {{ MAX_TAKE_PROFITS }} take profits allowed.
-      </p>
-    </section>
-
-    <!-- ================= Signal Origin ================= -->
-    <section class="space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-        <!-- Signal Source (searchable) -->
-        <label class="form-control w-full">
-          <span class="label-text text-sm mb-2 block">Signal Source</span>
-
-          <div class="dropdown w-full">
-            <input
-              type="text"
-              class="input input-bordered input-sm w-full"
-              placeholder="Search source..."
-              formControlName="signal_source_id"
-              tabindex="0"
-            />
-
-            <ul
-              tabindex="0"
-              class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-60 overflow-y-auto"
-            >
-              @for (source of sources; track source.id) {
-                <li>
-                  <button
-                    type="button"
-                    class="text-left"
-                    (click)="form.patchValue({ signal_source_id: source.id })"
-                  >
-                    {{ source.name }}
-                  </button>
-                </li>
-              }
-            </ul>
-          </div>
-        </label>
-
-        <!-- Provider (searchable) -->
-        <label class="form-control w-full">
-          <span class="label-text text-sm mb-2 block">
-            Provider <span class="opacity-60">(optional)</span>
-          </span>
-
-          <div class="dropdown w-full">
-            <input
-              type="text"
-              class="input input-bordered input-sm w-full"
-              placeholder="Search provider..."
-              formControlName="signal_provider_id"
-              tabindex="0"
-            />
-
-            <ul
-              tabindex="0"
-              class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-full max-h-60 overflow-y-auto"
-            >
-              @for (provider of providers; track provider.id) {
-                <li>
-                  <button
-                    type="button"
-                    class="text-left"
-                    (click)="form.patchValue({ signal_provider_id: provider.id })"
-                  >
-                    {{ provider.name }}
-                  </button>
-                </li>
-              }
-            </ul>
-          </div>
-        </label>
-
-      </div>
-    </section>
-  </form>
 </div>

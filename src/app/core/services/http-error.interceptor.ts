@@ -9,8 +9,8 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
 
-      // 4xx — client / validation errors
-      if (error.status >= 400 && error.status < 500) {
+      // 4xx — client / validation errors (401 is handled by authInterceptor)
+      if (error.status >= 402 && error.status < 500) {
         toast.error(
           error.error?.detail ||
           error.error?.message ||

@@ -99,15 +99,15 @@ export class SignalsProviderFormPage implements OnInit {
 
     request$.subscribe({
       next: () => {
+        this.submitting = false;
         this.toast.success(
-          this.providerId
-            ? 'Signal provider updated'
-            : 'Signal provider created'
+          this.providerId ? 'Signal provider updated' : 'Signal provider created'
         );
         this.router.navigate(['/signals/providers']);
       },
-      complete: () => {
+      error: () => {
         this.submitting = false;
+        this.toast.error('Failed to save signal provider');
       },
     });
   }

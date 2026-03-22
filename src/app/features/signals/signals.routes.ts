@@ -25,7 +25,11 @@ export const SIGNALS_ROUTES: Routes = [
       {
         path: 'new',
         component: SignalFormPage,
-      }
+      },
+      {
+        path: ':id',
+        component: SignalFormPage,
+      },
     ]
   },
   {

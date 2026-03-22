@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -r heroBriefcase 'D:\\\\Disco D\\\\Trading\\\\trading-front\\\\node_modules\\\\@ng-icons\\\\heroicons\\\\outline' --include=*.ts -l)"
+    ]
+  }
+}

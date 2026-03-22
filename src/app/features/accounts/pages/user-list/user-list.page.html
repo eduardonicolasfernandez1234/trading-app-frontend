@@ -1,0 +1,140 @@
+<div class="p-6 max-w-6xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Users</h1>
+      <p class="text-sm opacity-70">Manage user accounts</p>
+    </div>
+    <button class="btn btn-primary btn-sm" (click)="onCreate()">+ New User</button>
+  </div>
+
+  <!-- Search -->
+  <label class="input input-sm">
+    <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/>
+      <path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2.5"/>
+    </svg>
+    <input
+      class="input-sm w-64"
+      type="search"
+      placeholder="Search by email..."
+      #searchInput
+      (input)="onSearch(searchInput.value)"
+    />
+  </label>
+
+  <!-- Desktop table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table table-sm w-full">
+        <thead>
+          <tr>
+            <th class="cursor-pointer select-none" (click)="toggleOrdering('email')">
+              Email
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'email') { ↑ }
+                @if (ordering() === '-email') { ↓ }
+              </span>
+            </th>
+            <th>Role</th>
+            <th class="text-center">Active</th>
+            <th class="text-center">Staff</th>
+            <th class="cursor-pointer select-none" (click)="toggleOrdering('created_at')">
+              Joined
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'created_at') { ↑ }
+                @if (ordering() === '-created_at') { ↓ }
+              </span>
+            </th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="6" class="py-10 text-center">
+                <span class="loading loading-spinner loading-md"></span>
+              </td>
+            </tr>
+          }
+          @if (!loading() && users().length === 0) {
+            <tr>
+              <td colspan="6" class="py-10 text-center opacity-60">No users found.</td>
+            </tr>
+          }
+          @for (user of users(); track user.id) {
+            <tr>
+              <td class="font-medium">{{ user.email }}</td>
+              <td>
+                <span class="badge badge-sm" [class]="roleClass(user.role)">{{ user.role }}</span>
+              </td>
+              <td class="text-center">
+                @if (user.is_active) {
+                  <span class="badge badge-sm badge-success">Active</span>
+                } @else {
+                  <span class="badge badge-sm badge-ghost">Inactive</span>
+                }
+              </td>
+              <td class="text-center">
+                @if (user.is_staff) {
+                  <span class="badge badge-sm badge-warning">Staff</span>
+                } @else {
+                  <span class="opacity-30 text-sm">—</span>
+                }
+              </td>
+              <td class="text-sm opacity-70">{{ user.created_at | date:'mediumDate' }}</td>
+              <td class="text-right space-x-2">
+                <button class="btn btn-xs btn-outline" (click)="onEdit(user.id)">Edit</button>
+                <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(user.id)">Delete</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="block md:hidden space-y-4">
+    @if (!loading() && users().length === 0) {
+      <div class="text-center opacity-60 py-10">No users found.</div>
+    }
+    @for (user of users(); track user.id) {
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-4 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-sm">{{ user.email }}</span>
+            <span class="badge badge-sm" [class]="roleClass(user.role)">{{ user.role }}</span>
+          </div>
+          <div class="flex gap-2">
+            @if (user.is_active) {
+              <span class="badge badge-sm badge-success">Active</span>
+            } @else {
+              <span class="badge badge-sm badge-ghost">Inactive</span>
+            }
+            @if (user.is_staff) {
+              <span class="badge badge-sm badge-warning">Staff</span>
+            }
+          </div>
+          <div class="text-xs opacity-50">Joined {{ user.created_at | date:'mediumDate' }}</div>
+          <div class="divider my-1"></div>
+          <div class="flex justify-end gap-3">
+            <button class="btn btn-xs btn-outline" (click)="onEdit(user.id)">Edit</button>
+            <button class="btn btn-xs btn-outline btn-error" (click)="onDelete(user.id)">Delete</button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Pagination -->
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+      <button class="btn btn-sm" [disabled]="page() === 1" (click)="changePage(page() - 1)">Prev</button>
+      <span class="text-sm opacity-70">Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}</span>
+      <button class="btn btn-sm" [disabled]="page() >= Math.ceil(total() / pageSize())" (click)="changePage(page() + 1)">Next</button>
+    </div>
+  }
+
+</div>

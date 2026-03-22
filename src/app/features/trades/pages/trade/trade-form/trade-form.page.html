@@ -1,0 +1,103 @@
+<div class="p-6 max-w-2xl mx-auto space-y-8">
+
+  <div>
+    <h1 class="text-2xl font-semibold">{{ tradeId ? 'Edit Trade' : 'New Trade' }}</h1>
+    <p class="text-sm opacity-70">Create or edit a trade position</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+
+    <div class="grid grid-cols-2 gap-4">
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">Account <span class="text-error">*</span></span>
+        <select class="select select-bordered select-sm w-full" formControlName="trade_account_id">
+          <option [value]="null">Select account...</option>
+          @for (acc of accounts(); track acc.id) {
+            <option [value]="acc.id">{{ acc.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">Asset <span class="text-error">*</span></span>
+        <select class="select select-bordered select-sm w-full" formControlName="asset_id">
+          <option [value]="null">Select asset...</option>
+          @for (asset of assets(); track asset.id) {
+            <option [value]="asset.id">{{ asset.symbol }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">Direction</span>
+        <select class="select select-bordered select-sm w-full" formControlName="direction">
+          <option [value]="null">Not set</option>
+          <option value="buy">Buy</option>
+          <option value="sell">Sell</option>
+        </select>
+      </label>
+
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">Status <span class="text-error">*</span></span>
+        <select class="select select-bordered select-sm w-full" formControlName="status">
+          <option value="open">Open</option>
+          <option value="partial">Partial</option>
+          <option value="closed">Closed</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">Opened At <span class="text-error">*</span></span>
+        <input
+          type="datetime-local"
+          class="input input-bordered input-sm w-full"
+          formControlName="opened_at"
+        />
+      </label>
+
+      <label class="form-control">
+        <span class="label-text text-sm mb-2 block">Closed At</span>
+        <input
+          type="datetime-local"
+          class="input input-bordered input-sm w-full"
+          formControlName="closed_at"
+        />
+      </label>
+    </div>
+
+    <label class="form-control">
+      <span class="label-text text-sm mb-2 block">Linked Signal</span>
+      <select class="select select-bordered select-sm w-full" formControlName="trading_signal_id">
+        <option [value]="null">None</option>
+        @for (sig of signals(); track sig.id) {
+          <option [value]="sig.id">#{{ sig.id }} — {{ sig.asset }} {{ sig.direction }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="form-control">
+      <span class="label-text text-sm mb-2 block">Notes</span>
+      <textarea
+        class="textarea textarea-bordered w-full"
+        rows="3"
+        formControlName="notes"
+        placeholder="Optional notes..."
+      ></textarea>
+    </label>
+
+    <div class="flex justify-end gap-3 pt-4">
+      <button type="button" class="btn btn-ghost" (click)="onCancel()">Cancel</button>
+      <button class="btn btn-primary" [disabled]="form.invalid || submitting">
+        @if (submitting) {
+          <span class="loading loading-spinner loading-xs"></span>
+        }
+        Save
+      </button>
+    </div>
+
+  </form>
+</div>

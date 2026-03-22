@@ -1,0 +1,168 @@
+<div class="p-6 max-w-7xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Analytics Snapshots</h1>
+      <p class="text-sm opacity-70">Periodic performance summaries by account</p>
+    </div>
+  </div>
+
+  <!-- Summary cards (latest snapshot) -->
+  @if (!loading() && snapshots().length > 0) {
+    @let s = snapshots()[0];
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="stat bg-base-100 rounded-box shadow p-4">
+        <div class="stat-title text-xs">Total Trades</div>
+        <div class="stat-value text-2xl">{{ s.total_trades }}</div>
+        <div class="stat-desc">{{ s.winning_trades }}W / {{ s.losing_trades }}L</div>
+      </div>
+      <div class="stat bg-base-100 rounded-box shadow p-4">
+        <div class="stat-title text-xs">Win Rate</div>
+        <div class="stat-value text-2xl" [class]="winRateClass(s.win_rate)">
+          {{ s.win_rate }}%
+        </div>
+      </div>
+      <div class="stat bg-base-100 rounded-box shadow p-4">
+        <div class="stat-title text-xs">Total P/L</div>
+        <div class="stat-value text-2xl" [class]="plClass(s.total_profit_loss)">
+          {{ s.total_profit_loss }}
+        </div>
+        <div class="stat-desc">{{ s.total_pips }} pips</div>
+      </div>
+      <div class="stat bg-base-100 rounded-box shadow p-4">
+        <div class="stat-title text-xs">Profit Factor</div>
+        <div class="stat-value text-2xl" [class]="plClass(s.profit_factor ?? '0')">
+          {{ s.profit_factor ?? '—' }}
+        </div>
+        <div class="stat-desc">Max drawdown: {{ s.max_drawdown }}</div>
+      </div>
+    </div>
+  }
+
+  <!-- Desktop table -->
+  <div class="hidden md:block">
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+      <table class="table table-sm w-full">
+        <thead>
+          <tr>
+            <th class="cursor-pointer select-none" (click)="toggleOrdering('period_start')">
+              Period
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'period_start') { ↑ }
+                @if (ordering() === '-period_start') { ↓ }
+              </span>
+            </th>
+            <th>Account</th>
+            <th class="text-center">Trades</th>
+            <th class="text-center cursor-pointer select-none" (click)="toggleOrdering('win_rate')">
+              Win Rate
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'win_rate') { ↑ }
+                @if (ordering() === '-win_rate') { ↓ }
+              </span>
+            </th>
+            <th class="text-right">Total Pips</th>
+            <th class="text-right cursor-pointer select-none" (click)="toggleOrdering('total_profit_loss')">
+              Total P/L
+              <span class="ml-1 text-xs opacity-60">
+                @if (ordering() === 'total_profit_loss') { ↑ }
+                @if (ordering() === '-total_profit_loss') { ↓ }
+              </span>
+            </th>
+            <th class="text-right">Avg Win</th>
+            <th class="text-right">Avg Loss</th>
+            <th class="text-right">Profit Factor</th>
+            <th class="text-right">Max DD</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr>
+              <td colspan="10" class="py-10 text-center">
+                <span class="loading loading-spinner loading-md"></span>
+              </td>
+            </tr>
+          }
+          @if (!loading() && snapshots().length === 0) {
+            <tr>
+              <td colspan="10" class="py-10 text-center opacity-60">No snapshots found.</td>
+            </tr>
+          }
+          @for (item of snapshots(); track item.id) {
+            <tr>
+              <td class="text-sm">
+                <div>{{ item.period_start | date:'mediumDate' }}</div>
+                <div class="text-xs opacity-50">→ {{ item.period_end | date:'mediumDate' }}</div>
+              </td>
+              <td class="text-sm">{{ item.trade_account?.name ?? 'All' }}</td>
+              <td class="text-center">
+                <span class="font-medium">{{ item.total_trades }}</span>
+                <span class="text-xs opacity-50 ml-1">({{ item.winning_trades }}W/{{ item.losing_trades }}L)</span>
+              </td>
+              <td class="text-center">
+                <span [class]="winRateClass(item.win_rate)">{{ item.win_rate }}%</span>
+              </td>
+              <td class="text-right">
+                <span [class]="plClass(item.total_pips)">{{ item.total_pips }}</span>
+              </td>
+              <td class="text-right">
+                <span [class]="plClass(item.total_profit_loss)">{{ item.total_profit_loss }}</span>
+              </td>
+              <td class="text-right text-success text-sm">{{ item.avg_profit_per_trade }}</td>
+              <td class="text-right text-error text-sm">{{ item.avg_loss_per_trade }}</td>
+              <td class="text-right">
+                <span [class]="plClass(item.profit_factor ?? '0')">{{ item.profit_factor ?? '—' }}</span>
+              </td>
+              <td class="text-right text-sm opacity-70">{{ item.max_drawdown }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile cards -->
+  <div class="block md:hidden space-y-4">
+    @if (!loading() && snapshots().length === 0) {
+      <div class="text-center opacity-60 py-10">No snapshots found.</div>
+    }
+    @for (item of snapshots(); track item.id) {
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-4 space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="font-semibold text-sm">{{ item.period_start | date:'mediumDate' }} → {{ item.period_end | date:'mediumDate' }}</div>
+              <div class="text-xs opacity-60">{{ item.trade_account?.name ?? 'All accounts' }}</div>
+            </div>
+            <span [class]="winRateClass(item.win_rate)" class="text-lg">{{ item.win_rate }}%</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-sm">
+            <div>
+              <div class="opacity-60 text-xs">Trades</div>
+              <div class="font-medium">{{ item.total_trades }}</div>
+            </div>
+            <div>
+              <div class="opacity-60 text-xs">Total P/L</div>
+              <div [class]="plClass(item.total_profit_loss)" class="font-medium">{{ item.total_profit_loss }}</div>
+            </div>
+            <div>
+              <div class="opacity-60 text-xs">Factor</div>
+              <div class="font-medium">{{ item.profit_factor ?? '—' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Pagination -->
+  @if (total() > pageSize()) {
+    <div class="flex justify-center items-center gap-3 pt-4">
+      <button class="btn btn-sm" [disabled]="page() === 1" (click)="changePage(page() - 1)">Prev</button>
+      <span class="text-sm opacity-70">Page {{ page() }} of {{ Math.ceil(total() / pageSize()) }}</span>
+      <button class="btn btn-sm" [disabled]="page() >= Math.ceil(total() / pageSize())" (click)="changePage(page() + 1)">Next</button>
+    </div>
+  }
+
+</div>
